@@ -1,10 +1,10 @@
 "use strict";
 var $ = function(id){return document.getElementById(id);};
-var STORE={history:"banklab_history_v2",seen:"banklab_seen_v2",seq:"banklab_seq_v2",profile:"banklab_profile_v1"};
+var STORE={history:"banklab_history_v2",seen:"banklab_seen_v4",seq:"banklab_seq_v2",profile:"banklab_profile_v1"};
 var TOPICS={
  english:["Reading Comprehension","Cloze Test","Para Jumbles","Error Spotting / Error Detection","Sentence Correction / Improvement","Phrase Replacement","Word Swap & Word Usage","Double Fillers / Fill in the Blanks","Idioms and Phrases","Vocabulary & Synonyms","Spelling","Grammar"],
  quant:["Simplification & Approximation","Number Series","Quadratic Equations","Quantity Comparison","Data Interpretation","Tabular DI","Bar Graph DI","Line Graph DI","Pie Chart DI","Caselet DI","Radar DI","Missing DI","Percentage & Average","Ratio & Proportion","Profit, Loss & Discount","Simple & Compound Interest","Time & Work / Pipes & Cisterns","Time, Speed & Distance / Trains / Boats","Mixtures & Alligations","Partnership & Ages","Probability & Permutation-Combination","Mensuration"],
- reasoning:["Seating Arrangements","Puzzles (Floor / Box / Scheduling / Month-Date / Variables)","Syllogism","Inequalities","Coding-Decoding","Blood Relations","Direction & Distance","Order & Ranking","Alphanumeric & Number Series","Data Sufficiency","Logical Reasoning","Only a Few Syllogism"],
+ reasoning:["Linear Seating Arrangements","Circular Seating Arrangements","Floor Puzzle","Box Puzzle","Scheduling Puzzle","Multi-variable Floor Puzzle","Seating Arrangements","Puzzles (Floor / Box / Scheduling / Month-Date / Variables)","Syllogism","Inequalities","Coding-Decoding","Blood Relations","Direction & Distance","Order & Ranking","Alphanumeric & Number Series","Data Sufficiency","Logical Reasoning","Only a Few Syllogism"],
  awareness:["Banking & Financial Awareness","RBI & Monetary Policy","Government Schemes","Economy & Reports","Static GK","Current Affairs Revision (static practice)"],
  computer:["Computer Fundamentals","Operating Systems","Hardware & Software","Networking & Internet","MS Office & Shortcuts","Database Basics","Cybersecurity"],
  data:["Tabular DI","Bar Graph DI","Line Graph DI","Pie Chart DI","Caselet DI","Missing DI","Radar DI","Data Sufficiency"]
@@ -12,16 +12,16 @@ var TOPICS={
 var PROFILES={
  "sbi-clerk":{name:"SBI Junior Associate (Clerk)",prelims:[{id:"english",name:"English Language",count:30,marks:30,minutes:20},{id:"quant",name:"Numerical Ability",count:35,marks:35,minutes:20},{id:"reasoning",name:"Reasoning Ability",count:35,marks:35,minutes:20}],mains:[{id:"awareness",name:"General / Financial Awareness",count:50,marks:50,minutes:35},{id:"english",name:"General English",count:40,marks:40,minutes:35},{id:"quant",name:"Quantitative Aptitude",count:50,marks:50,minutes:45},{id:"reasonComp",name:"Reasoning & Computer Aptitude",count:50,marks:60,minutes:45}]},
  "sbi-po":{name:"SBI PO",prelims:[{id:"english",name:"English Language",count:40,marks:40,minutes:20},{id:"quant",name:"Quantitative Aptitude",count:30,marks:30,minutes:20},{id:"reasoning",name:"Reasoning Ability",count:30,marks:30,minutes:20}],mains:[{id:"reasonComp",name:"Reasoning & Computer Aptitude",count:40,marks:60,minutes:50},{id:"data",name:"Data Analysis & Interpretation",count:30,marks:60,minutes:45},{id:"awareness",name:"General / Economy / Banking Awareness",count:60,marks:60,minutes:45},{id:"english",name:"English Language",count:40,marks:20,minutes:40}]},
- "ibps-clerk":{name:"IBPS Customer Service Associate (Clerk)",prelims:[{id:"english",name:"English Language",count:30,marks:30,minutes:20},{id:"quant",name:"Numerical Ability",count:35,marks:35,minutes:20},{id:"reasoning",name:"Reasoning Ability",count:35,marks:35,minutes:20}],mains:[{id:"awareness",name:"General / Financial Awareness",count:40,marks:50,minutes:20},{id:"english",name:"General English",count:40,marks:40,minutes:35},{id:"reasoning",name:"Reasoning Ability",count:40,marks:60,minutes:35},{id:"quant",name:"Quantitative Aptitude",count:40,marks:50,minutes:35}]},
- "ibps-po":{name:"IBPS PO",prelims:[{id:"english",name:"English Language",count:30,marks:30,minutes:20},{id:"quant",name:"Quantitative Aptitude",count:35,marks:35,minutes:20},{id:"reasoning",name:"Reasoning Ability",count:35,marks:35,minutes:20}],mains:[{id:"reasoning",name:"Reasoning Ability",count:40,marks:60,minutes:50},{id:"awareness",name:"General / Economy / Banking Awareness",count:35,marks:50,minutes:25},{id:"english",name:"English Language",count:35,marks:40,minutes:40},{id:"data",name:"Data Analysis & Interpretation",count:35,marks:50,minutes:45}]},
- "rrb-office":{name:"RRB Office Assistant",prelims:[{id:"reasoning",name:"Reasoning Ability",count:40,marks:40,minutes:25},{id:"quant",name:"Numerical Ability",count:40,marks:40,minutes:20}],mains:[{id:"reasoning",name:"Reasoning Ability",count:40,marks:50,minutes:30},{id:"computer",name:"Computer Knowledge",count:40,marks:20,minutes:15},{id:"awareness",name:"General Awareness",count:40,marks:40,minutes:15},{id:"english",name:"English Language",count:40,marks:40,minutes:30},{id:"quant",name:"Numerical Ability",count:40,marks:50,minutes:30}],compositePrelims:true},
+ "ibps-clerk":{name:"IBPS Customer Service Associate (Clerk)",prelims:[{id:"english",name:"English Language",count:30,marks:30,minutes:20},{id:"quant",name:"Numerical Ability",count:35,marks:35,minutes:20},{id:"reasoning",name:"Reasoning Ability",count:35,marks:35,minutes:20}],mains:[{id:"awareness",name:"General / Financial Awareness",count:40,marks:50,minutes:20},{id:"english",name:"General English",count:40,marks:40,minutes:35},{id:"reasoning",name:"Reasoning Ability",count:40,marks:60,minutes:35},{id:"quant",name:"Quantitative Aptitude",count:35,marks:50,minutes:30}]},
+ "ibps-po":{name:"IBPS PO",prelims:[{id:"english",name:"English Language",count:30,marks:30,minutes:20},{id:"quant",name:"Quantitative Aptitude",count:35,marks:30,minutes:20},{id:"reasoning",name:"Reasoning Ability",count:35,marks:40,minutes:20}],mains:[{id:"reasoning",name:"Reasoning Ability",count:40,marks:60,minutes:50},{id:"awareness",name:"General / Economy / Banking Awareness",count:35,marks:50,minutes:25},{id:"english",name:"English Language",count:35,marks:40,minutes:40},{id:"data",name:"Data Analysis & Interpretation",count:35,marks:50,minutes:45}]},
+ "rrb-office":{name:"RRB Office Assistant",prelims:[{id:"reasoning",name:"Reasoning Ability",count:40,marks:40,minutes:25},{id:"quant",name:"Numerical Ability",count:40,marks:40,minutes:20}],mains:[{id:"reasoning",name:"Reasoning Ability",count:40,marks:50,minutes:30},{id:"computer",name:"Computer Knowledge",count:40,marks:20,minutes:15},{id:"awareness",name:"General Awareness",count:40,marks:40,minutes:15},{id:"english",name:"English Language",count:40,marks:40,minutes:30},{id:"quant",name:"Numerical Ability",count:40,marks:50,minutes:30}]},
  "rrb-officer":{name:"RRB Officer Scale I",prelims:[{id:"reasoning",name:"Reasoning Ability",count:40,marks:40,minutes:25},{id:"quant",name:"Quantitative Aptitude",count:40,marks:40,minutes:20}],mains:[{id:"reasoning",name:"Reasoning Ability",count:40,marks:50,minutes:30},{id:"computer",name:"Computer Knowledge",count:40,marks:20,minutes:15},{id:"awareness",name:"General Awareness",count:40,marks:40,minutes:15},{id:"english",name:"English Language",count:40,marks:40,minutes:30},{id:"quant",name:"Quantitative Aptitude",count:40,marks:50,minutes:30}]}
 };
-PROFILES["rrb-officer"].compositePrelims=true;
-var activeTest=null,responses={},sectionIndex=0,questionIndex=0,sectionRemaining=0,overallRemaining=0,tickHandle=null,paused=false,currentResult=null,selectedMode="full",selectedProfile=null,sectionCursors={},modalConfirmHandler=null;
+
+var clockDeadline=0,lastQuestionTick=0,activeTest=null,responses={},sectionIndex=0,questionIndex=0,sectionRemaining=0,overallRemaining=0,tickHandle=null,paused=false,currentResult=null,selectedMode="full",selectedProfile=null,sectionCursors={},modalConfirmHandler=null;
 
 function readStore(k,d){try{var x=JSON.parse(localStorage.getItem(k));return x===null||x===undefined?d:x;}catch(e){return d;}}
-function writeStore(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}}
+function writeStore(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch(e){console.warn("Unable to save local BankLab data",e);}}
 function strip(s){return String(s||"").replace(/<[^>]*>/g," ").replace(/&nbsp;/g," ").replace(/\s+/g," ").trim().toLowerCase();}
 function fp(q){return strip(q.question)+"|"+(q.options||[]).map(strip).sort().join("|")+"|"+String(q.topic||"").toLowerCase();}
 function hash(s){var h=2166136261;for(var i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619);}return h>>>0;}
@@ -57,19 +57,21 @@ function updatePattern(){var p=PROFILES[$("examSelect").value],stage=$("stageSel
  if(selectedMode==="full"){desc=count+" questions · "+mins+" minutes"+(p.compositePrelims&&stage==="prelims"?" · composite timer":" · separately timed sections");$("startButton").textContent="Start full mock →";}
  else if(selectedMode==="section"){var s=secs[Number($("sectionSelect").value)||0];desc=s.count+" questions · "+s.minutes+" minutes · "+$("difficultySelect").value.toLowerCase()+" level";$("startButton").textContent="Start section test →";}
  else{desc=$("questionCount").value+" questions · "+$("difficultySelect").value.toLowerCase()+" · "+($("timerMode").value==="untimed"?"untimed":"timed");$("startButton").textContent="Start topic drill →";}
+ if(selectedMode==="full"&&stage==="mains")desc+=" · static awareness practice";
  if(selectedMode==="full"&&stage==="mains"&&($("examSelect").value==="sbi-po"||$("examSelect").value==="ibps-po"))desc+=" · objective sections only";
  $("patternTitle").textContent=title;$("patternDescription").textContent=desc;
  syncPillGroups();
 }
-function renderPaperOptions(){$("paperSelectLobby").innerHTML=Array.from({length:50},function(_,i){return '<option value="'+(i+1)+'">Mock Paper '+String(i+1).padStart(2,"0")+'</option>';}).join("");}
+function renderPaperOptions(){$("paperSelectLobby").innerHTML=Array.from({length:BankQuality.paperCount},function(_,i){return '<option value="'+(i+1)+'">Mock Paper '+String(i+1).padStart(2,"0")+'</option>';}).join("");}
 function getSecQs(sec){return activeTest.questions.filter(function(q){return q.section===sec.id;});}
-function fingerprintSeen(){return new Set(readStore(STORE.seen,[]));}
+function fingerprintSeen(){var v=readStore(STORE.seen,[]);return new Set(Array.isArray(v)?v:[]);}
 function pickLevel(i,count,r){var part=i/Math.max(1,count);if(part<.25)return "Easy";if(part<.72)return "Moderate";return r()<.6?"Moderate":"Hard";}
 function sectionQuestion(sec,topic,diff,seed,qtext,answer,wrong,explain,bench){
- var rr=rng(seed^0x9e3779b9),opts=[String(answer)];wrong.forEach(function(x){if(!opts.includes(String(x)))opts.push(String(x));});
- var j=1,guard=0,num=Number(answer);while(opts.length<4&&guard<50){var alt=Number.isFinite(num)?String(num+j*7):"Alternative "+String.fromCharCode(65+opts.length);if(!opts.includes(alt))opts.push(alt);j++;guard++;}
- var letters=["Option A","Option B","Option C","Option D"];while(opts.length<4){var filler=letters.find(function(x){return !opts.includes(x);});if(!filler)break;opts.push(filler);}
- opts=opts.slice(0,4);for(var i=opts.length-1;i>0;i--){var k=ri(rr,0,i);var z=opts[i];opts[i]=opts[k];opts[k]=z;}
+ var rr=rng(seed^0x9e3779b9),opts=[String(answer)],keys=new Set([BankQuality.optionKey(answer)]);
+ wrong.forEach(function(x){var k=BankQuality.optionKey(x);if(!keys.has(k)){opts.push(String(x));keys.add(k);}});
+ var target=/data sufficiency/i.test(topic)?5:Math.min(5,Math.max(4,opts.length));
+ if(opts.length<target)return null;
+ opts=opts.slice(0,target);for(var i=opts.length-1;i>0;i--){var k=ri(rr,0,i);var z=opts[i];opts[i]=opts[k];opts[k]=z;}
  return {id:"BL_"+hash(topic+"|"+seed).toString(36)+"_"+seed,section:sec.id,section_name:sec.name,topic:topic,difficulty:diff,question:qtext,options:opts,correct_index:opts.indexOf(String(answer)),explanation:explain,benchmark_seconds:bench||40,marks:sec.marks/sec.count,negative_mark:(sec.marks/sec.count)*.25};
 }
 function genQ(section,topic,diff,seed){
@@ -585,7 +587,7 @@ function genQ(section,topic,diff,seed){
     {s:["<=","<","<="],rel:"lt",why:"Every link is less-than-or-equal, and at least one is strict; therefore the first variable is strictly less than the last."},
     {s:[">","<",">"],rel:"unknown",why:"The directions change, so the given links do not establish a definite relation between the first and last variables."},
     {s:["<",">","<"],rel:"unknown",why:"The directions change, so the given links do not establish a definite relation between the first and last variables."},
-    {s:[">","=","<"],rel:"unknown",why:"The first variable is greater than the middle value, which is greater than the last in reverse direction; the relationship between the endpoints is not fixed."},
+    {s:[">","=","<"],rel:"unknown",why:"Both endpoints are greater than the equal middle values; their mutual order is not fixed."},
     {s:["=","<","="],rel:"lt",why:"The equalities preserve the value at the endpoints of the two outer links, and the strict less-than link establishes the relation."}
    ],pat=pick(r,patterns),relation=pat.rel==="gt"?vars[0]+" > "+vars[3]:pat.rel==="lt"?vars[0]+" < "+vars[3]:"Relationship cannot be determined";
    var statement="Given "+vars[0]+" "+pat.s[0]+" "+vars[1]+", "+vars[1]+" "+pat.s[1]+" "+vars[2]+" and "+vars[2]+" "+pat.s[2]+" "+vars[3]+", which relation is definitely true between "+vars[0]+" and "+vars[3]+"?";
@@ -615,7 +617,7 @@ function genQ(section,topic,diff,seed){
    var encoded=word.split("").map(function(ch,i){return move(ch,(i+1)*shift);}).join("");
    ex="Move the first letter forward "+shift+", the second "+(2*shift)+", the third "+(3*shift)+", and so on. "+word+" → "+encoded+".";
    wrong=[word.split("").map(function(ch){return move(ch,shift);}).join(""),word.split("").reverse().join(""),word.split("").map(function(ch,i){return move(ch,(i+1)*shift+1);}).join("")];
-   return mk("A code shifts successive letters forward by "+shift+", "+(2*shift)+", "+(3*shift)+" and "+(4*shift)+" positions respectively. How is “"+word+"” coded?",encoded,wrong,ex,45);
+   return mk("A code shifts successive letters forward by "+word.split("").map(function(_,i){return (i+1)*shift;}).join(", ")+" positions respectively (wrap after Z). How is “"+word+"” coded?",encoded,wrong,ex,45);
   }
   if(/blood/i.test(topic)){
    var people=["A","B","C","D","E","F"],pickPeople=function(count){var arr=people.slice();for(var i=arr.length-1;i>0;i--){var j=ri(r,0,i),tmp=arr[i];arr[i]=arr[j];arr[j]=tmp;}return arr.slice(0,count);},kind=ri(r,0,7),p=pickPeople(4),item;
@@ -688,17 +690,17 @@ function genQ(section,topic,diff,seed){
     "Only statement II is sufficient",
     "Either statement I alone or statement II alone is sufficient",
     "Both statements I and II together are required",
-    "Neither statement I nor statement II is sufficient"
+    "Even both statements together are insufficient"
    ];
    var rDs=pick(r,[
     {q:"Among four friends P, Q, R and S of different heights, who is the tallest?<br><br>I. P is taller than Q and R, while S is shorter than Q.<br>II. S is taller than R.",a:"Only statement I is sufficient",e:"Statement I alone gives P > Q > S and P > R, so P is definitely tallest. Statement II only compares S and R."},
     {q:"How is “BANK” coded in a certain code language?<br><br>I. “BANK LOAN FAST” is written as “ka mi po”.<br>II. “SAFE BANK RATE” is written as “zu ka re”.",a:"Both statements I and II together are required",e:"Comparing both statements gives the single common word “BANK” and the single common code “ka”."},
     {q:"How is A related to C?<br><br>I. A is the father of B.<br>II. B is the sister of C.",a:"Both statements I and II together are required",e:"From I, A is B's father. From II, B and C are siblings. Together, A is C's father."},
-    {q:"How is A related to C?<br><br>I. A is a sibling of B.<br>II. B is the mother of C.",a:"Neither statement I nor statement II is sufficient",e:"Together they show A is C's maternal uncle or aunt, but A's gender is unknown."},
+    {q:"How is A related to C?<br><br>I. A is a sibling of B.<br>II. B is the mother of C.",a:"Even both statements together are insufficient",e:"Together they show A is C's maternal uncle or aunt, but A's gender is unknown."},
     {q:"Four people A, B, C and D sit in a row facing north. Who sits at the extreme right end?<br><br>I. C sits immediately to the right of A, and B sits at the extreme left end.<br>II. D sits immediately to the right of C.",a:"Both statements I and II together are required",e:"Statement I puts B at position 1 and AC together. Statement II adds D immediately right of C, fixing the order B — A — C — D, so D is at the right end."},
     {q:"On which day of the same week (Monday to Friday) is Priya's meeting?<br><br>I. Her meeting is neither on Monday nor after Wednesday, and it is not on Wednesday.<br>II. Her meeting is on the day immediately after Monday.",a:"Either statement I alone or statement II alone is sufficient",e:"Statement I narrows Monday–Friday down to Tuesday. Statement II also gives Tuesday directly."}
    ]);
-   return mk(rDs.q+"<br><br>Choose the correct conclusion.",rDs.a,dsAll.filter(function(z){return z!==rDs.a;}).slice(0,3),rDs.e,40);
+   return mk(rDs.q+"<br><br>Choose the correct conclusion.",rDs.a,dsAll.filter(function(z){return z!==rDs.a;}),rDs.e,40);
   }
   if(/seating|puzzles|floor|box|scheduling/i.test(topic)){return bankLabPuzzleQuestion(topic,r,mk,diff);}
   if(/logical reasoning/i.test(topic)){
@@ -725,7 +727,7 @@ function genAdvancedQuant(section,topic,diff,seed,mk){
    "Only statement II is sufficient",
    "Either statement I alone or statement II alone is sufficient",
    "Both statements I and II together are required",
-   "Neither statement I nor statement II is sufficient"
+   "Even both statements together are insufficient"
   ];
   var qDs=pick(r,[
    function(){var xv=n(4,15),a1=n(2,8),b1=xv*2+a1;return {q:"What is the value of x?<br><br>I. 2x + "+a1+" = "+b1+".<br>II. x² = "+(xv*xv)+".",a:"Only statement I is sufficient",e:"Statement I is linear and gives a unique value x = "+xv+". Statement II gives x = +"+xv+" or −"+xv+", so II alone is not sufficient."};},
@@ -733,9 +735,9 @@ function genAdvancedQuant(section,topic,diff,seed,mk){
    function(){var len=n(10,25),wid=n(5,12),per=2*(len+wid);return {q:"What is the area of rectangle ABCD?<br><br>I. The length is "+len+" cm and the perimeter is "+per+" cm.<br>II. The breadth is "+wid+" cm.",a:"Only statement I is sufficient",e:"From Statement I, breadth = "+per+"/2 − "+len+" = "+wid+" cm, so area = "+len+" × "+wid+" = "+(len*wid)+" cm². Statement II gives breadth without length."};},
    function(){var pVal=n(4,12)*1000,rt=p([5,8,10]),tm=n(2,4),siVal=pVal*rt*tm/100;return {q:"What is the annual rate of simple interest?<br><br>I. ₹"+pVal+" is invested for "+tm+" years.<br>II. The simple interest earned is ₹"+siVal+".",a:"Both statements I and II together are required",e:"Rate R = (SI × 100)/(P × T), which requires Principal and Time (I) as well as SI (II)."};},
    function(){var xx=n(12,50),yy=n(4,20);return {q:"What is the value of x?<br><br>I. x + "+yy+" = "+(xx+yy)+".<br>II. 3x − "+yy+" = "+(3*xx-yy)+".",a:"Either statement I alone or statement II alone is sufficient",e:"Statement I alone gives x = "+xx+". Statement II alone gives 3x = "+(3*xx)+", so x = "+xx+"."};},
-   function(){var r1=n(2,5),r2=r1+n(1,3),tBoys=r1*n(5,12);return {q:"How many students are in the class?<br><br>I. The ratio of boys to girls is "+r1+":"+r2+".<br>II. The ratio of boys to the total class is "+r1+":"+(r1+r2)+".",a:"Neither statement I nor statement II is sufficient",e:"Both statements give only ratios without any actual count, so the total number of students cannot be found."};}
+   function(){var r1=n(2,5),r2=r1+n(1,3),tBoys=r1*n(5,12);return {q:"How many students are in the class?<br><br>I. The ratio of boys to girls is "+r1+":"+r2+".<br>II. The ratio of boys to the total class is "+r1+":"+(r1+r2)+".",a:"Even both statements together are insufficient",e:"Both statements give only ratios without any actual count, so the total number of students cannot be found."};}
   ])();
-  return mk(qDs.q+"<br><br>Choose the correct conclusion.",qDs.a,dsOpts.filter(function(z){return z!==qDs.a;}).slice(0,3),qDs.e,45);
+  return mk(qDs.q+"<br><br>Choose the correct conclusion.",qDs.a,dsOpts.filter(function(z){return z!==qDs.a;}),qDs.e,45);
  }
  if(/data interpretation|tabular di|bar graph|line graph|pie chart|caselet|missing di|radar di/i.test(topic)){
   var names=["SBI","PNB","BOB","Canara"],rates=[60,65,70,75,80,85,90],ratios=["2:3","3:2","4:3","5:2","7:3","5:5"],rows=[];
@@ -774,7 +776,7 @@ function genAdvancedQuant(section,topic,diff,seed,mk){
   else if(r()<.5){yl=xh+n(1,5);yh=yl+n(2,10);}
   else{yh=Math.max(2,xl-n(1,6));yl=Math.max(1,yh-n(1,4));if(yl>yh){var sw=yh;yh=yl;yl=sw;}}
   var rel=xh<yl?"x < y":yh<xl?"x > y":xl===yl&&xh===yh?"x = y":"Relationship cannot be established";
-  return mk("Solve and compare:<br><br>I. x² − "+(xl+xh)+"x + "+(xl*xh)+" = 0<br>II. y² − "+(yl+yh)+"y + "+(yl*yh)+" = 0",rel,["x > y","x < y","x = y","Relationship cannot be established"].filter(function(z){return z!==rel;}),"Equation I has roots "+xl+" and "+xh+"; equation II has roots "+yl+" and "+yh+". "+(rel==="Relationship cannot be established"?"The possible roots overlap, so a single relationship cannot be fixed.":"Every possible x-root is "+(rel==="x < y"?"smaller than":"greater than")+" every possible y-root."),45);
+  return mk("Solve and compare:<br><br>I. x² − "+(xl+xh)+"x + "+(xl*xh)+" = 0<br>II. y² − "+(yl+yh)+"y + "+(yl*yh)+" = 0",rel,["x > y","x < y","x = y","Relationship cannot be established"].filter(function(z){return z!==rel;}),"Equation I has roots "+xl+" and "+xh+"; equation II has roots "+yl+" and "+yh+". "+(rel==="Relationship cannot be established"?"Compare every pair of possible roots; no single strict relation follows.":"Every possible x-root is "+(rel==="x < y"?"smaller than":"greater than")+" every possible y-root."),45);
  }
  if(/quantity comparison/i.test(topic)){
   var a=n(18,85),b=n(4,18),c=n(16,74),d=n(3,16),one=a*b+a,two=c*d-d,relq=one>two?"Quantity I is greater":one<two?"Quantity II is greater":"Both quantities are equal";
@@ -785,13 +787,13 @@ function genAdvancedQuant(section,topic,diff,seed,mk){
   if(m===0){var count=n(800,4500),rise=p([12,15,18,20,25,30]),cut=p([8,10,12,15,20]),fin=count*(100+rise)*(100-cut)/10000;return mk("A bank branch processes "+count+" applications. The number rises by "+rise+"% in one quarter and then falls by "+cut+"% in the next. What is the final number (nearest whole application)?",Math.round(fin),[Math.round(count*(1+(rise-cut)/100)),Math.round(fin+count*.05),Math.round(fin-count*.08)],"Final count = "+count+" × "+(100+rise)+"/100 × "+(100-cut)+"/100 = "+Math.round(fin)+". Apply percentage changes successively.",40);}
   if(m===1){var vals=[n(54,91),n(55,93),n(48,86),n(61,95),n(45,88)],weights=[n(20,55),n(25,60),n(18,45),n(25,65),n(15,40)],weighted=vals.reduce(function(a,v,i){return a+v*weights[i];},0)/weights.reduce(function(a,v){return a+v;},0);return mk("Five branches reported recovery rates of "+vals.map(function(v,i){return v+"% on "+weights[i]+" thousand accounts";}).join(", ")+". Find the weighted-average recovery rate (nearest whole percentage).",Math.round(weighted),[Math.round(vals.reduce(function(a,v){return a+v;},0)/5),Math.round(weighted+4),Math.max(1,Math.round(weighted-5))],"Weighted average = sum of (rate × account count) / total accounts = "+weighted.toFixed(2)+"%, approximately "+Math.round(weighted)+"%.",50);}
   if(m===2){var total=n(240,950),pass=p([36,40,44,48,52,56,60]),extra=p([4,6,8,10,12]),additional=Math.round(total*extra/100);return mk("In a recruitment test, "+pass+"% of "+total+" candidates passed. If the pass percentage had been "+extra+" percentage points higher, how many additional candidates would have passed (nearest whole candidate)?",additional,[Math.round(total*(extra+2)/100),additional+extra,Math.max(0,additional-2)],"An increase of "+extra+" percentage points = "+total+" × "+extra+"/100 ≈ "+additional+" additional candidates.",35);}
-  var daily=[n(500,850),n(600,900),n(550,950),n(650,1000)],avg=daily.reduce(function(a,b){return a+b;},0)/4,fifth=Math.round(avg*1.25),ansAvg=Math.round((avg*4+fifth)/5);return mk("A bank branch handles "+daily.join(", ")+" transactions over four days. On the fifth day, it handles "+fifth+" transactions. What is the average daily volume over all five days?",ansAvg,[Math.round(avg),Math.round(avg*1.1),Math.round(avg*1.2)],"Four-day total = "+daily.reduce(function(a,b){return a+b;},0)+". Add fifth-day volume "+fifth+" and divide by 5 = "+ansAvg+".",45);
+  var daily=[n(500,850),n(600,900),n(550,950),n(650,1000)],avg=daily.reduce(function(a,b){return a+b;},0)/4,fifth=Math.round(avg*1.25),ansAvg=Math.round((avg*4+fifth)/5);return mk("A bank branch handles "+daily.join(", ")+" transactions over four days. On the fifth day, it handles "+fifth+" transactions. What is the average daily volume over all five days (nearest whole transaction)?",ansAvg,[Math.round(avg),Math.round(avg*1.1),Math.round(avg*1.2)],"Four-day total = "+daily.reduce(function(a,b){return a+b;},0)+". Add fifth-day volume "+fifth+" and divide by 5 = "+ansAvg+".",45);
  }
  if(/ratio & proportion/i.test(topic)){
   var rm=n(0,2);
   if(rm===0){var ra=n(4,9),rb=n(3,8),unit=n(12,30),transfer=n(1,Math.min(3,rb-1))*unit,total=(ra+rb)*unit,newA=ra*unit+transfer,newB=rb*unit-transfer,g=gcd(newA,newB);return mk("Two account balances are in the ratio "+ra+":"+rb+" and together total ₹"+total+". ₹"+transfer+" is transferred from the second account to the first. What is the new ratio?",(newA/g)+":"+(newB/g),[ra+":"+rb,(newA+transfer)+":"+(newB-transfer),(newA/g+1)+":"+(newB/g)],"One ratio part = ₹"+unit+". Balances after transfer are ₹"+newA+" and ₹"+newB+". Reduce by common factor "+g+".",45);}
   if(rm===1){var a=n(5,9),b=n(3,7),third=n(2,6),total2=(a+b)*n(20,80)*100,share=total2*a/(a+b);return mk("A fund is divided among three teams in the ratio "+a+":"+b+":"+third+". The first two teams together receive ₹"+total2+". How much does the first team receive?",share,[share+total2*.1,total2*b/(a+b),Math.max(0,share-total2*.08)],"The first two teams account for "+(a+b)+" parts. One part = ₹"+total2/(a+b)+". First team's share = "+a+" parts = ₹"+share+".",40);}
-  var ratioA=n(6,10),ratioB=p([4,5]),unitInc=n(4,12)*1000,incomeA=ratioA*unitInc,incomeB=ratioB*unitInc,increase=p([10,20,25,30]),newInc=incomeA*(100+increase)/100,percentDiff=Math.round((newInc-incomeB)/incomeB*100);return mk("A's monthly income is ₹"+incomeA+" and B's is ₹"+incomeB+". A receives a "+increase+"% raise while B's income is unchanged. By what percentage is A's new income higher than B's?",percentDiff,[Math.round((incomeA-incomeB)/incomeB*100),Math.round((newInc-incomeB)/newInc*100),percentDiff+12],"A's new income = ₹"+newInc+". Percentage higher than B = ("+newInc+" − "+incomeB+")/"+incomeB+" × 100 = "+percentDiff+"%.",45);
+  var ratioA=n(6,10),ratioB=p([4,5]),unitInc=n(4,12)*1000,incomeA=ratioA*unitInc,incomeB=ratioB*unitInc,increase=p([10,20,25,30]),newInc=incomeA*(100+increase)/100,percentDiff=Math.round((newInc-incomeB)*100/incomeB+1e-9);return mk("A's monthly income is ₹"+incomeA+" and B's is ₹"+incomeB+". A receives a "+increase+"% raise while B's income is unchanged. By what percentage is A's new income higher than B's (nearest whole percent)?",percentDiff,[Math.round((incomeA-incomeB)/incomeB*100),Math.round((newInc-incomeB)/newInc*100),percentDiff+12],"A's new income = ₹"+newInc+". Percentage higher than B = ("+newInc+" − "+incomeB+")/"+incomeB+" × 100 = "+percentDiff+"%.",45);
  }
  if(/profit|loss|discount/i.test(topic)){
   if(hard&&r()<.45){
@@ -801,22 +803,22 @@ function genAdvancedQuant(section,topic,diff,seed,mk){
    return mk("A shopkeeper marks an item "+markup+"% above cost price, then gives successive discounts of "+d1+"% and "+d2+"%. Find the net profit or loss percentage (nearest 0.1%).",ansLabel,[altDir,wrongPct1,wrongPct2].filter(function(x){return x!==ansLabel;}),"Let CP = ₹100. MP = ₹"+(100+markup)+". Final SP = "+(100+markup)+" × "+(100-d1)+"/100 × "+(100-d2)+"/100 = ₹"+(sp/cp*100).toFixed(2)+". Net outcome = "+ansLabel+".",50);
   }
   var cp2=n(800,hard?6500:4000),markup2=p([12,15,20,25,30,35,40]),discount2=p([10,12,15,20,25]),mp2=cp2*(100+markup2)/100,sp2=mp2*(100-discount2)/100,profit2=sp2-cp2,net2=profit2/cp2*100;
-  return mk("An item costs ₹"+cp2+". The seller marks it "+markup2+"% above cost and offers a "+discount2+"% discount on the marked price. What is the final selling price?",Math.round(sp2),[Math.round(cp2*(1+(markup2-discount2)/100)),Math.round(sp2+cp2*.05),Math.round(sp2-cp2*.08)],"Marked price = ₹"+cp2+" × "+(100+markup2)+"/100 = ₹"+mp2+". Discounted selling price = ₹"+mp2+" × "+(100-discount2)+"/100 = ₹"+Math.round(sp2)+". Net profit margin = "+net2.toFixed(2)+"%.",45);
+  return mk("An item costs ₹"+cp2+". The seller marks it "+markup2+"% above cost and offers a "+discount2+"% discount on the marked price. What is the final selling price (nearest rupee)?",Math.round(sp2),[Math.round(cp2*(1+(markup2-discount2)/100)),Math.round(sp2+cp2*.05),Math.round(sp2-cp2*.08)],"Marked price = ₹"+cp2+" × "+(100+markup2)+"/100 = ₹"+mp2+". Discounted selling price = ₹"+mp2+" × "+(100-discount2)+"/100 = ₹"+Math.round(sp2)+". Profit/loss as a percentage of cost = "+net2.toFixed(2)+"%.",45);
  }
 
  if(/interest/i.test(topic)){
-  var principal=n(5000,hard?50000:25000),rate=p([8,10,12,15]),years=n(2,hard?5:3),ci=principal*(Math.pow(1+rate/100,years)-1),si=principal*rate*years/100;return mk("Find the difference between compound interest and simple interest on ₹"+principal+" at "+rate+"% p.a. for "+years+" years, compounded annually.",Number((ci-si).toFixed(2)),[Number(ci.toFixed(2)),Number(si.toFixed(2)),Number((ci-si+principal*.02).toFixed(2))],"Compound interest = ₹"+ci.toFixed(2)+". Simple interest = ₹"+si.toFixed(2)+". Difference = ₹"+(ci-si).toFixed(2)+".",50);
+  var principal=n(5000,hard?50000:25000),rate=p([8,10,12,15]),years=n(2,hard?5:3),ci=principal*(Math.pow(1+rate/100,years)-1),si=principal*rate*years/100;return mk("Find the difference between compound interest and simple interest on ₹"+principal+" at "+rate+"% p.a. for "+years+" years, compounded annually (to the nearest paise).",Number((ci-si).toFixed(2)),[Number(ci.toFixed(2)),Number(si.toFixed(2)),Number((ci-si+principal*.02).toFixed(2))],"Compound interest = ₹"+ci.toFixed(2)+". Simple interest = ₹"+si.toFixed(2)+". Difference = ₹"+(ci-si).toFixed(2)+".",50);
  }
  if(/time & work|pipes/i.test(topic)){
-  var ad=n(12,hard?45:30),bd=n(15,hard?50:34),combined=1/ad+1/bd,days=n(2,Math.max(2,Math.floor(1/combined)-1)),completed=days*combined,remaining=Math.max(0,1-completed),extraDays=remaining*bd;return mk("A can complete a job in "+ad+" days and B in "+bd+" days. They work together for "+days+" days, after which A leaves. How many additional days will B need to finish the remaining work?",Number(extraDays.toFixed(2)),[Number((remaining*ad).toFixed(2)),Number((bd-days).toFixed(2)),Number((extraDays+days).toFixed(2))],"Combined daily work = 1/"+ad+" + 1/"+bd+" = "+combined.toFixed(4)+". In "+days+" days they finish "+completed.toFixed(4)+" of the job. Remaining fraction = "+remaining.toFixed(4)+". B alone needs "+extraDays.toFixed(2)+" more days.",50);
+  var ad=n(12,hard?45:30),bd=n(15,hard?50:34),combined=1/ad+1/bd,days=n(2,Math.max(2,Math.floor(1/combined)-1)),completed=days*combined,remaining=Math.max(0,1-completed),extraDays=remaining*bd;return mk("A can complete a job in "+ad+" days and B in "+bd+" days. They work together for "+days+" days, after which A leaves. How many additional days will B need to finish the remaining work (to two decimal places)?",Number(extraDays.toFixed(2)),[Number((remaining*ad).toFixed(2)),Number((bd-days).toFixed(2)),Number((extraDays+days).toFixed(2))],"Combined daily work = 1/"+ad+" + 1/"+bd+" = "+combined.toFixed(4)+". In "+days+" days they finish "+completed.toFixed(4)+" of the job. Remaining fraction = "+remaining.toFixed(4)+". B alone needs "+extraDays.toFixed(2)+" more days.",50);
  }
  if(/speed|trains|boats/i.test(topic)){
-  if(/boats/i.test(topic)||r()<.45){var still=n(10,22),stream=n(2,6),dist=n(80,220),down=still+stream,up=still-stream,td=dist/down,tu=dist/up,delta=tu-td;return mk("A boat covers "+dist+" km downstream and the same distance upstream. Its speed in still water is "+still+" km/h and the stream speed is "+stream+" km/h. How much longer does the upstream trip take?",Number(delta.toFixed(2)),[Number(td.toFixed(2)),Number((tu+td).toFixed(2)),Number((delta+2).toFixed(2))],"Downstream time = "+dist+"/"+down+" = "+td.toFixed(2)+" h. Upstream time = "+dist+"/"+up+" = "+tu.toFixed(2)+" h. Difference = "+delta.toFixed(2)+" h.",50);}
-  var speed=n(54,90),platform=n(180,hard?450:300),train=n(120,hard?300:220),ms=speed*5/18,time=(train+platform)/ms;return mk("A train "+train+" m long passes a platform "+platform+" m long at "+speed+" km/h. How many seconds does it take to clear the platform?",Number(time.toFixed(2)),[Number((platform/ms).toFixed(2)),Number((train/ms).toFixed(2)),Number((time+10).toFixed(2))],"Distance = train + platform = "+(train+platform)+" m. Speed = "+speed+" × 5/18 = "+ms.toFixed(2)+" m/s. Time = "+time.toFixed(2)+" seconds.",45);
+  if(/boats/i.test(topic)||r()<.45){var still=n(10,22),stream=n(2,6),dist=n(80,220),down=still+stream,up=still-stream,td=dist/down,tu=dist/up,delta=tu-td;return mk("A boat covers "+dist+" km downstream and the same distance upstream. Its speed in still water is "+still+" km/h and the stream speed is "+stream+" km/h. How much longer does the upstream trip take (in hours, to two decimal places)?",Number(delta.toFixed(2)),[Number(td.toFixed(2)),Number((tu+td).toFixed(2)),Number((delta+2).toFixed(2))],"Downstream time = "+dist+"/"+down+" = "+td.toFixed(2)+" h. Upstream time = "+dist+"/"+up+" = "+tu.toFixed(2)+" h. Difference = "+delta.toFixed(2)+" h.",50);}
+  var speed=n(54,90),platform=n(180,hard?450:300),train=n(120,hard?300:220),ms=speed*5/18,time=(train+platform)/ms;return mk("A train "+train+" m long passes a platform "+platform+" m long at "+speed+" km/h. How many seconds does it take to clear the platform (to two decimal places)?",Number(time.toFixed(2)),[Number((platform/ms).toFixed(2)),Number((train/ms).toFixed(2)),Number((time+10).toFixed(2))],"Distance = train + platform = "+(train+platform)+" m. Speed = "+speed+" × 5/18 = "+ms.toFixed(2)+" m/s. Time = "+time.toFixed(2)+" seconds.",45);
  }
  if(/mixtures|alligation/i.test(topic)){
   if(r()<.5){var low=n(10,35),high=n(60,90),target=n(low+5,high-5),left=high-target,right=target-low,g=gcd(left,right);return mk("In what ratio should solutions containing "+low+"% and "+high+"% of an ingredient be mixed to obtain a "+target+"% solution?",(left/g)+":"+(right/g),[(right/g)+":"+(left/g),low+":"+high,(left+1)+":"+(right+1)],"Alligation ratio = ("+high+" − "+target+") : ("+target+" − "+low+") = "+left+":"+right+" = "+(left/g)+":"+(right/g)+".",35);}
-  var litres=140*n(1,10),draw=n(5,50),pct=p([60,70,75,80]),added=n(10,80),milk=litres*pct/100,remain=milk*(litres-draw)/litres,finalMilk=remain+added,finalVolume=litres-draw+added,finalPct=finalMilk/finalVolume*100;return mk("A "+litres+" L mixture contains "+pct+"% milk. "+draw+" L is removed and replaced with "+added+" L of pure milk. What is the final milk percentage?",Number(finalPct.toFixed(2)),[Number((pct+added/litres*100).toFixed(2)),Number((finalPct-5).toFixed(2)),Number((finalPct+4).toFixed(2))],"Milk remaining after removal = "+milk+" × ("+litres+" − "+draw+")/"+litres+" = "+remain+" L. Add "+added+" L milk: final milk = "+finalMilk+" L and final volume = "+finalVolume+" L. Percentage = "+finalPct.toFixed(2)+"%.",50);
+  var litres=140*n(1,10),draw=n(5,50),pct=p([60,70,75,80]),added=n(10,80),milk=litres*pct/100,remain=milk*(litres-draw)/litres,finalMilk=remain+added,finalVolume=litres-draw+added,finalPct=finalMilk/finalVolume*100;return mk("A "+litres+" L mixture contains "+pct+"% milk. "+draw+" L is removed and replaced with "+added+" L of pure milk. What is the final milk percentage (to two decimal places)?",Number(finalPct.toFixed(2)),[Number((pct+added/litres*100).toFixed(2)),Number((finalPct-5).toFixed(2)),Number((finalPct+4).toFixed(2))],"Milk remaining after removal = "+milk+" × ("+litres+" − "+draw+")/"+litres+" = "+remain+" L. Add "+added+" L milk: final milk = "+finalMilk+" L and final volume = "+finalVolume+" L. Percentage = "+finalPct.toFixed(2)+"%.",50);
  }
  if(/partnership|ages/i.test(topic)){
   if(/partnership/i.test(topic)){var ca=n(16,45)*1000,cb=n(18,50)*1000,cc=n(20,55)*1000,ma=n(4,12),mb=n(4,12),mc=n(4,12),wa=ca/1000*ma,wb=cb/1000*mb,wc=cc/1000*mc,totalW=wa+wb+wc,unitProfit=n(500,1800),totalProfit=totalW*unitProfit,share=wa*unitProfit;return mk("A invests ₹"+ca+" for "+ma+" months, B invests ₹"+cb+" for "+mb+" months and C invests ₹"+cc+" for "+mc+" months. If total profit is ₹"+totalProfit+", what is A's share?",share,[Math.round(totalProfit*ca/(ca+cb+cc)),Math.round(share+unitProfit*3),Math.max(0,Math.round(share-unitProfit*3))],"Profit is divided by capital × time. Weights are "+wa+", "+wb+" and "+wc+". A's share = ₹"+totalProfit+" × "+wa+"/"+totalW+" = ₹"+share+".",55);}
@@ -825,10 +827,10 @@ function genAdvancedQuant(section,topic,diff,seed,mk){
  }
  if(/probability|permutation/i.test(topic)){
   var kind=n(0,3);
-  if(kind===0){var red=n(4,12),blue=n(5,18),drawn=n(2,hard?4:3),prob=1;for(var i=0;i<drawn;i++)prob*=((red-i)/(red+blue-i));return mk("A bag contains "+red+" red and "+blue+" blue balls. "+drawn+" balls are drawn successively without replacement. What is the probability that all drawn balls are red?",Number(prob.toFixed(4)),[Number((red/(red+blue)).toFixed(4)),Number((prob+.05).toFixed(4)),Number(Math.max(0,prob-.04).toFixed(4))],"Probability = "+Array.from({length:drawn},function(_,i){return (red-i)+"/"+(red+blue-i);}).join(" × ")+" = "+prob.toFixed(4)+".",45);}
-  if(kind===1){var k=n(2,hard?4:3),women=n(Math.max(k+1,5),16),men=n(5,20),pw=1;for(var j=0;j<k;j++)pw*=(women-j)/(men+women-j);return mk("A committee of "+k+" people is selected from "+men+" men and "+women+" women. What is the probability that all selected members are women?",Number(pw.toFixed(4)),[Number((women/(men+women)).toFixed(4)),Number((pw+.06).toFixed(4)),Number(Math.max(0.0001,pw-.02).toFixed(4))],"Probability = C("+women+","+k+") / C("+(men+women)+","+k+") = "+pw.toFixed(4)+".",50);}
+  if(kind===0){var red=n(4,12),blue=n(5,18),drawn=n(2,hard?4:3),prob=1;for(var i=0;i<drawn;i++)prob*=((red-i)/(red+blue-i));return mk("A bag contains "+red+" red and "+blue+" blue balls. "+drawn+" balls are drawn successively without replacement. What is the probability that all drawn balls are red (to four decimal places)?",Number(prob.toFixed(4)),[Number((red/(red+blue)).toFixed(4)),Number((prob+.05).toFixed(4)),Number(Math.max(0,prob-.04).toFixed(4))],"Probability = "+Array.from({length:drawn},function(_,i){return (red-i)+"/"+(red+blue-i);}).join(" × ")+" = "+prob.toFixed(4)+".",45);}
+  if(kind===1){var k=n(2,hard?4:3),women=n(Math.max(k+1,5),16),men=n(5,20),pw=1;for(var j=0;j<k;j++)pw*=(women-j)/(men+women-j);return mk("A committee of "+k+" people is selected from "+men+" men and "+women+" women. What is the probability that all selected members are women (to four decimal places)?",Number(pw.toFixed(4)),[Number((women/(men+women)).toFixed(4)),Number((pw+.06).toFixed(4)),Number(Math.max(0.0001,pw-.02).toFixed(4))],"Probability = C("+women+","+k+") / C("+(men+women)+","+k+") = "+pw.toFixed(4)+".",50);}
   if(kind===2){var candidates=n(7,20),chosen=n(3,hard?6:5),ways=1;for(var z=1;z<=chosen;z++)ways=ways*(candidates-z+1)/z;return mk("A committee of "+chosen+" people is selected from "+candidates+" candidates. How many different committees are possible?",Math.round(ways),[Math.round(Math.pow(candidates,chosen)),Math.round(ways+candidates),Math.max(1,Math.round(ways-chosen))],"Order does not matter. C("+candidates+","+chosen+") = "+Math.round(ways)+" different committees.",35);}
-  var rr=n(3,10),bb=n(5,16),pAtLeast=1-(bb/(rr+bb))*((bb-1)/(rr+bb-1));return mk("A bag contains "+rr+" red and "+bb+" blue balls. Two are drawn without replacement. Find the probability of getting at least one red ball.",Number(pAtLeast.toFixed(4)),[Number((rr/(rr+bb)).toFixed(4)),Number((1-pAtLeast).toFixed(4)),Number((pAtLeast+.08).toFixed(4))],"P(at least one red) = 1 − P(both blue) = 1 − ("+bb+"/"+(rr+bb)+") × ("+(bb-1)+"/"+(rr+bb-1)+") = "+pAtLeast.toFixed(4)+".",45);
+  var rr=n(3,10),bb=n(5,16),pAtLeast=1-(bb/(rr+bb))*((bb-1)/(rr+bb-1));return mk("A bag contains "+rr+" red and "+bb+" blue balls. Two are drawn without replacement. Find the probability of getting at least one red ball (to four decimal places).",Number(pAtLeast.toFixed(4)),[Number((rr/(rr+bb)).toFixed(4)),Number((1-pAtLeast).toFixed(4)),Number((pAtLeast+.08).toFixed(4))],"P(at least one red) = 1 − P(both blue) = 1 − ("+bb+"/"+(rr+bb)+") × ("+(bb-1)+"/"+(rr+bb-1)+") = "+pAtLeast.toFixed(4)+".",45);
  }
  if(/mensuration/i.test(topic)){
   var kindM=n(0,2);
@@ -837,7 +839,7 @@ function genAdvancedQuant(section,topic,diff,seed,mk){
   var l=n(10,30),w=n(8,24),h=n(5,20),sa=2*(l*w+w*h+h*l);return mk("A closed rectangular storage box measures "+l+" cm × "+w+" cm × "+h+" cm. Find its total surface area.",sa,[l*w+w*h+h*l,2*l*w,2*(l*w+h*l)],"Total surface area = 2(lw + wh + hl) = 2("+l*w+" + "+w*h+" + "+h*l+") = "+sa+" cm².",40);
  }
  var initVol=100*n(12,95),growth=p([10,15,20,25]),finalVol=Math.round(initVol*Math.pow(1+growth/100,2));
- return mk("A bank branch processes "+initVol+" digital transactions each day. If volumes increase by "+growth+"% for two successive months, calculate the final daily volume.",finalVol,[Math.round(initVol*(1+2*growth/100)),finalVol+growth*10,Math.max(100,finalVol-growth*10)],"Final volume = "+initVol+" × (1 + "+growth+"/100)² = "+finalVol+".",40);
+ return mk("A bank branch processes "+initVol+" digital transactions each day. If volumes increase by "+growth+"% for two successive months, calculate the final daily volume (nearest whole number).",finalVol,[Math.round(initVol*(1+2*growth/100)),finalVol+growth*10,Math.max(100,finalVol-growth*10)],"Final volume = "+initVol+" × (1 + "+growth+"/100)² = "+finalVol+".",40);
 }
 
 
@@ -959,49 +961,68 @@ function bankLabPuzzleQuestion(topic,r,mk,diff){
 }
 function hardPuzzleTime(diff){return diff==="Hard"?75:diff==="Moderate"?60:45;}
 
-function makeUnique(sec,topic,diff,seed,used,runSet){var q,tries=0;while(tries<100){q=genQ(sec.id,topic,diff,(seed+tries*104729)>>>0);var f=fp(q);if(!used.has(f)&&!runSet.has(f)){runSet.add(f);used.add(f);q.section=sec.id;q.section_name=sec.name;q.marks=sec.marks/sec.count;q.negative_mark=q.marks*.25;return q;}tries++;}q=genQ(sec.id,topic,diff,(seed+tries*104729)>>>0);q.question+=" <small>Practice variant "+seed+"</small>";runSet.add(fp(q));used.add(fp(q));q.section=sec.id;q.section_name=sec.name;q.marks=sec.marks/sec.count;q.negative_mark=q.marks*.25;return q;}
+function makeUnique(sec,topic,diff,seed,used,runSet){
+ return BankQuality.unique(sec,topic,diff,seed,used,runSet);
+}
 function launchTest(){
- var exam=$("examSelect").value,stage=$("stageSelect").value,mode=modeValue(),prof=PROFILES[exam],all=prof[stage].map(function(s){return Object.assign({},s);}),secIndex=Number($("sectionSelect").value)||0,section=all[secIndex],topic=$("topicSelect").value,paperNo=Number($("paperSelectLobby").value)||1,used=fingerprintSeen(),runSet=new Set(),seq=(Number(localStorage.getItem(STORE.seq))||0)+1;
+ var exam=$("examSelect").value,stage=$("stageSelect").value,mode=modeValue(),prof=PROFILES[exam],all=prof[stage].map(function(s){return Object.assign({},s);}),secIndex=Number($("sectionSelect").value)||0,section=all[secIndex],topic=$("topicSelect").value,paperNo=Number($("paperSelectLobby").value)||1,used=fingerprintSeen(),runSet=new Set(),seq=(Number(readStore(STORE.seq,0))||0)+1;
  try{localStorage.setItem(STORE.seq,String(seq));}catch(e){}
  var chosen=all;if(mode==="section")chosen=[section];if(mode==="topic")chosen=[Object.assign({},section,{count:Number($("questionCount").value)||20,minutes:$("timerMode").value==="untimed"?0:Math.max(5,Math.ceil((Number($("questionCount").value)||20)*.55)),marks:Number($("questionCount").value)||20})];
- var baseSeed=hash([exam,stage,mode,section.id,topic,paperNo,seq,Date.now()].join("|")),items=[],diffChoice=$("difficultySelect").value;
- chosen.forEach(function(sec,si){var tps=mode==="topic"?[topic]:topicsFor(sec.id);
-  for(var i=0;i<sec.count;i++){
-   var lev=(mode==="topic"||mode==="section")&&diffChoice!=="Mixed"?diffChoice:pickLevel(i,sec.count,rng(baseSeed+si*997+i*7));
-   var topicPick=mode==="topic"?topic:pick(rng(baseSeed+si*3001+i*19),tps);
-   items.push(makeUnique(sec,topicPick,lev,baseSeed+si*13007+i*7919,used,runSet));
-  }
- });
- chosen.forEach(function(sec){var secItems=items.filter(function(q){return q.section===sec.id;});var average=sec.marks/sec.count;var base=average>=1?Math.floor(average):average;var extra=average>=1?sec.marks-base*sec.count:0;secItems.forEach(function(q,j){q.marks=average>=1?base+(j<extra?1:0):average;q.negative_mark=q.marks*.25;});});
- writeStore(STORE.seen,Array.from(used).slice(-15000));
+ var baseSeed=mode==="full"?hash(["BankLab-v3",exam,stage,paperNo].join("|")):hash([exam,stage,mode,section.id,topic,seq,Date.now()].join("|")),items=[],diffChoice=$("difficultySelect").value;
+ try{
+  var built=BankQuality.build(chosen,{mode:mode,stage:stage,seed:baseSeed,topic:topic,difficulty:diffChoice,seen:mode==="full"?new Set():used,paperNo:paperNo});
+  items=built.items;chosen=built.sections;
+  if(mode!=="full"&&chosen[0].count<(mode==="topic"?Number($("questionCount").value):section.count)){alert("Only "+chosen[0].count+" unused validated questions are available. Starting a shorter session without duplicates.");}
+  if(mode!=="full")writeStore(STORE.seen,Array.from(used).slice(-30000));
+ }catch(e){$("lobbyNotice").textContent=e.message;$("lobbyNotice").hidden=false;return;}
  activeTest={exam:exam,stage:stage,mode:mode,profile:prof,sections:chosen,allProfileSections:all,paperNo:paperNo,topic:topic,sectionIndexChoice:secIndex,difficulty:diffChoice,seed:baseSeed,questions:items,title:mode==="full"?prof.name+" · "+(stage==="prelims"?"Prelims":"Mains")+" · Mock "+String(paperNo).padStart(2,"0"):mode==="section"?prof.name+" · "+section.name+" Sectional Mock":prof.name+" · "+topic+" Practice",untimed:mode==="topic"&&$("timerMode").value==="untimed",composite:!!prof.compositePrelims&&stage==="prelims"&&mode==="full",separatelyTimed:!(!!prof.compositePrelims&&stage==="prelims"&&mode==="full")};
  responses={};items.forEach(function(q){responses[q.id]={selected:null,marked:false,timeSpent:0,visited:false};});
  sectionIndex=0;questionIndex=0;sectionCursors={};paused=false;
- overallRemaining=activeTest.composite?activeTest.sections.reduce(function(s,x){return s+x.minutes*60;},0):0;
+ clockDeadline=0;lastQuestionTick=0;overallRemaining=activeTest.composite?activeTest.sections.reduce(function(s,x){return s+x.minutes*60;},0):0;
  $("lobbyNotice").hidden=true;
  renderTestSetup();showScreen("exam");enterSection(0);window.scrollTo(0,0);
 }
-function renderTestSetup(){$("examChip").textContent=(activeTest.profile.name+" · "+activeTest.stage).toUpperCase();$("examPaperTitle").textContent=activeTest.title;$("timerCaption").textContent=activeTest.untimed?"PRACTICE MODE":activeTest.composite?"TOTAL TIME":"SECTION TIME";$("sectionTabs").hidden=activeTest.sections.length<=1;$("sectionTabs").innerHTML=activeTest.sections.map(function(s,i){return '<button class="section-tab" type="button" data-i="'+i+'">'+eh(s.name)+' <small>'+s.count+'</small></button>';}).join("");$("sectionTabs").querySelectorAll("button").forEach(function(b){b.addEventListener("click",function(){var i=Number(b.dataset.i);if(i!==sectionIndex&&!activeTest.separatelyTimed)enterSection(i);});});$("pausedBanner").hidden=true;$("pauseButton").textContent="Pause";}
+function renderTestSetup(){$("examChip").textContent=(activeTest.profile.name+" · "+activeTest.stage).toUpperCase();$("examPaperTitle").textContent=activeTest.title;$("timerCaption").textContent=activeTest.untimed?"PRACTICE MODE":activeTest.composite?"TOTAL TIME":"SECTION TIME";$("sectionTabs").hidden=activeTest.sections.length<=1;$("sectionTabs").innerHTML=activeTest.sections.map(function(s,i){return '<button class="section-tab" type="button" data-i="'+i+'">'+eh(s.name)+' <small>'+s.count+'</small></button>';}).join("");$("sectionTabs").querySelectorAll("button").forEach(function(b){b.addEventListener("click",function(){var i=Number(b.dataset.i);if(i!==sectionIndex&&!activeTest.separatelyTimed)enterSection(i);});});$("pausedBanner").hidden=true;$("pauseButton").textContent="Pause";$("pauseButton").hidden=activeTest.mode!=="topic"||!activeTest.untimed;}
 function showScreen(name){$("lobbyScreen").hidden=name!=="lobby";$("examScreen").hidden=name!=="exam";$("resultScreen").hidden=name!=="result";window.scrollTo(0,0);}
 function secQs(){return activeTest.questions.filter(function(q){return q.section===activeTest.sections[sectionIndex].id;});}
 function curQ(){return secQs()[questionIndex];}
+function accrueQuestionTime(now){
+ if(!lastQuestionTick||paused)return;
+ var q=curQ(),r=q&&responses[q.id],until=activeTest.untimed?now:Math.min(now,clockDeadline||now);
+ if(r)r.timeSpent=(r.timeSpent||0)+Math.max(0,until-lastQuestionTick)/1000;
+ lastQuestionTick=now;
+}
 function enterSection(i){
- if(tickHandle){clearInterval(tickHandle);tickHandle=null;}
+ if(tickHandle){accrueQuestionTime(Date.now());clearInterval(tickHandle);tickHandle=null;}
  if(activeTest&&activeTest.sections[sectionIndex])sectionCursors[sectionIndex]=questionIndex;
  sectionIndex=i;
  questionIndex=!activeTest.separatelyTimed&&typeof sectionCursors[i]==="number"?sectionCursors[i]:0;
  sectionRemaining=activeTest.untimed?0:activeTest.sections[i].minutes*60;
+ if(!activeTest.composite||!clockDeadline)clockDeadline=Date.now()+(activeTest.composite?overallRemaining:sectionRemaining)*1000;
+ lastQuestionTick=Date.now();
  var q=curQ();if(q)responses[q.id].visited=true;
  renderAll();if(!paused)startClock();
 }
-function startClock(){if(tickHandle)clearInterval(tickHandle);tickHandle=setInterval(function(){if(paused)return;if(activeTest.composite){overallRemaining--;if(overallRemaining<=0){updateTimer();submitNow();return;}}else if(!activeTest.untimed){sectionRemaining--;if(sectionRemaining<=0){sectionRemaining=0;updateTimer();timeUp();return;}}var q=curQ();if(q&&responses[q.id])responses[q.id].timeSpent++;updateTimer();updateQTime();},1000);updateTimer();}
+function startClock(){
+ if(tickHandle)clearInterval(tickHandle);
+ lastQuestionTick=Date.now();
+ tickHandle=setInterval(function(){
+  if(paused)return;
+  var now=Date.now();accrueQuestionTime(now);
+  if(!activeTest.untimed){
+   var left=Math.max(0,Math.ceil((clockDeadline-now)/1000));
+   if(activeTest.composite)overallRemaining=left;else sectionRemaining=left;
+   if(left===0){updateTimer();if(activeTest.composite)submitNow();else timeUp();return;}
+  }updateTimer();updateQTime();
+ },250);updateTimer();
+}
 function updateTimer(){var v=activeTest.composite?overallRemaining:sectionRemaining;if(activeTest.untimed){$("timerDisplay").textContent="∞";$("timerDisplay").classList.remove("timer-low");return;}v=Math.max(0,v);$("timerDisplay").textContent=String(Math.floor(v/60)).padStart(2,"0")+":"+String(v%60).padStart(2,"0");$("timerDisplay").classList.toggle("timer-low",v<180);}
-function updateQTime(){var q=curQ(),t=q&&responses[q.id]?responses[q.id].timeSpent||0:0;$("questionTime").textContent=String(Math.floor(t/60)).padStart(2,"0")+":"+String(t%60).padStart(2,"0");}
-function timeUp(){if(tickHandle){clearInterval(tickHandle);tickHandle=null;}if(sectionIndex<activeTest.sections.length-1){enterSection(sectionIndex+1);}else submitNow();}
+function updateQTime(){var q=curQ(),t=Math.floor(q&&responses[q.id]?responses[q.id].timeSpent||0:0);$("questionTime").textContent=String(Math.floor(t/60)).padStart(2,"0")+":"+String(t%60).padStart(2,"0");}
+function timeUp(){closeModal();if(tickHandle){clearInterval(tickHandle);tickHandle=null;}if(sectionIndex<activeTest.sections.length-1){enterSection(sectionIndex+1);}else submitNow();}
 function renderAll(){renderTabs();renderQuestion();renderPalette();renderCounts();updateTimer();}
 function renderTabs(){document.querySelectorAll(".section-tab").forEach(function(b,i){b.classList.toggle("active",i===sectionIndex);b.classList.toggle("locked",activeTest.separatelyTimed&&i!==sectionIndex);b.disabled=paused||(activeTest.separatelyTimed&&i!==sectionIndex);});$("currentSectionTitle").textContent=activeTest.sections[sectionIndex].name;$("progressBar").style.width=((questionIndex+1)/Math.max(1,secQs().length)*100)+"%";$("questionProgressLabel").textContent="Question "+(questionIndex+1)+" of "+secQs().length;}
 function renderLearningTools(q,r){
- var allowed=!!activeTest&&(activeTest.mode==="topic"||activeTest.mode==="section");
+ var allowed=!!activeTest&&activeTest.mode==="topic"&&activeTest.untimed;
  $("learningActions").hidden=!allowed;
  $("showSolutionButton").hidden=!allowed||!!r.revealed;
  $("showSolutionButton").disabled=paused||!allowed||!!r.revealed;
@@ -1011,26 +1032,28 @@ function renderLearningTools(q,r){
  var next=$("replaceLearnQuestionButton");if(next)next.addEventListener("click",replaceLearnedQuestion);
 }
 function revealSolution(){
- if(!activeTest||paused||(activeTest.mode!=="topic"&&activeTest.mode!=="section"))return;
+ if(!activeTest||paused||(activeTest.mode!=="topic"||!activeTest.untimed))return;
  var q=curQ();if(!q)return;var r=responses[q.id];if(!r||r.revealed)return;
  r.revealed=true;r.selected=null;r.visited=true;
  renderQuestion();renderPalette();renderCounts();
 }
 function replaceLearnedQuestion(){
- if(!activeTest||paused||(activeTest.mode!=="topic"&&activeTest.mode!=="section"))return;
+ if(!activeTest||paused||(activeTest.mode!=="topic"||!activeTest.untimed))return;
  var old=curQ();if(!old)return;var oldResponse=responses[old.id];if(!oldResponse||!oldResponse.revealed)return;
  var absoluteIndex=activeTest.questions.findIndex(function(q){return q.id===old.id;});
  if(absoluteIndex<0)return;
  var sec=activeTest.sections.find(function(item){return item.id===old.section;});
  if(!sec)return;
  var used=fingerprintSeen(),runSet=new Set();
- activeTest.questions.forEach(function(q){if(q.id!==old.id)runSet.add(fp(q));});
+ activeTest.questions.forEach(function(q){if(q.id!==old.id)runSet.add(BankQuality.key(q));});
  var seed=hash(String(activeTest.seed)+"|learn-next|"+old.id+"|"+Date.now()+"|"+Math.random());
  var fresh=makeUnique(sec,old.topic,old.difficulty||"Moderate",seed,used,runSet);
+ if(!fresh){$("learningBox").insertAdjacentHTML("beforeend","<p>No unused question is available for this topic. Choose another topic or restart a revision cycle.</p>");return;}
+ accrueQuestionTime(Date.now());
  fresh.marks=old.marks;fresh.negative_mark=old.negative_mark;fresh.section=old.section;fresh.section_name=old.section_name;
  activeTest.questions[absoluteIndex]=fresh;
  delete responses[old.id];
- responses[fresh.id]={selected:null,marked:false,timeSpent:0,visited:true,revealed:false};
+ responses[fresh.id]={selected:null,marked:false,timeSpent:oldResponse.timeSpent||0,visited:true,revealed:false};
  writeStore(STORE.seen,Array.from(used).slice(-15000));
  renderAll();
 }
@@ -1044,7 +1067,7 @@ function renderQuestion(){
 }
 function renderPalette(){var qs=secQs();$("questionPalette").innerHTML="";qs.forEach(function(q,i){var r=responses[q.id],b=document.createElement("button");b.type="button";b.className="palette-item"+(r.selected!==null?" answered":r.marked?" review":r.visited?" skipped":"")+(r.selected!==null&&r.marked?" review":"")+(i===questionIndex?" current":"");b.textContent=i+1;b.disabled=paused;b.addEventListener("click",function(){gotoQ(i);});$("questionPalette").appendChild(b);});}
 function renderCounts(){var rs=secQs().map(function(q){return responses[q.id];});$("answeredCount").textContent=rs.filter(function(r){return r.selected!==null;}).length;$("reviewCount").textContent=rs.filter(function(r){return r.marked;}).length;$("unansweredCount").textContent=rs.filter(function(r){return r.selected===null;}).length;$("paletteProgress").textContent=rs.filter(function(r){return r.selected!==null;}).length+"/"+rs.length;}
-function gotoQ(i){if(paused)return;questionIndex=Math.max(0,Math.min(i,secQs().length-1));var q=curQ();if(q)responses[q.id].visited=true;renderAll();}
+function gotoQ(i){if(paused)return;accrueQuestionTime(Date.now());questionIndex=Math.max(0,Math.min(i,secQs().length-1));var q=curQ();if(q)responses[q.id].visited=true;renderAll();}
 function nextQ(){
  if(paused)return;var q=curQ();if(q)responses[q.id].visited=true;
  if(questionIndex<secQs().length-1){gotoQ(questionIndex+1);return;}
@@ -1060,7 +1083,7 @@ function nextQ(){
 function prevQ(){if(paused)return;if(questionIndex>0)gotoQ(questionIndex-1);else if(!activeTest.separatelyTimed&&sectionIndex>0)enterSection(sectionIndex-1);}
 function toggleMark(){if(paused)return;var q=curQ();responses[q.id].marked=!responses[q.id].marked;renderQuestion();renderPalette();renderCounts();}
 function clearAnswer(){if(paused)return;responses[curQ().id].selected=null;renderAll();}
-function pauseToggle(){if(!activeTest)return;paused=!paused;$("pausedBanner").hidden=!paused;$("pauseButton").textContent=paused?"Resume":"Pause";if(paused){if(tickHandle)clearInterval(tickHandle);tickHandle=null;renderAll();}else{renderAll();startClock();}}
+function pauseToggle(){if(!activeTest||!activeTest.untimed||activeTest.mode!=="topic")return;if(!paused)accrueQuestionTime(Date.now());paused=!paused;$("pausedBanner").hidden=!paused;$("pauseButton").textContent=paused?"Resume":"Pause";if(paused){if(tickHandle)clearInterval(tickHandle);tickHandle=null;renderAll();}else{renderAll();startClock();}}
 function openModal(opts){
  modalConfirmHandler=opts.onConfirm||null;
  $("confirmTitle").textContent=opts.title||"Confirm";
@@ -1072,17 +1095,17 @@ function openModal(opts){
 }
 function closeModal(){modalConfirmHandler=null;$("confirmModal").hidden=true;}
 function openSubmit(){var qs=activeTest.questions,answered=qs.filter(function(q){return responses[q.id].selected!==null;}).length;openModal({title:"Submit this test?",text:"You have answered "+answered+" of "+qs.length+" questions. Submit now to score your answers and open the analysis.",confirmLabel:"Submit test",cancelLabel:"Keep practising",onConfirm:submitNow});}
-function submitNow(){if(tickHandle){clearInterval(tickHandle);tickHandle=null;}paused=false;closeModal();var qs=activeTest.questions,correct=0,wrong=0,skip=0,score=0,time=0,sections={},topics={};activeTest.sections.forEach(function(s){sections[s.id]={name:s.name,total:0,correct:0,wrong:0,skipped:0,score:0,marks:s.marks,time:0};});
+function submitNow(){accrueQuestionTime(Date.now());lastQuestionTick=0;if(tickHandle){clearInterval(tickHandle);tickHandle=null;}paused=false;closeModal();var qs=activeTest.questions,correct=0,wrong=0,skip=0,score=0,time=0,sections={},topics={};activeTest.sections.forEach(function(s){sections[s.id]={name:s.name,total:0,correct:0,wrong:0,skipped:0,score:0,marks:s.marks,time:0};});
  qs.forEach(function(q){var r=responses[q.id],attempt=r.selected!==null,ok=attempt&&r.selected===q.correct_index,t=r.timeSpent||0;time+=t;var s=sections[q.section]||(sections[q.section]={name:q.section_name,total:0,correct:0,wrong:0,skipped:0,score:0,marks:q.marks,time:0});s.total++;s.time+=t;var ts=topics[q.topic]||(topics[q.topic]={total:0,correct:0,wrong:0,skipped:0,time:0});ts.total++;ts.time+=t;
  if(!attempt){skip++;s.skipped++;ts.skipped++;}else if(ok){correct++;var val=q.marks===undefined?1:q.marks;score+=val;s.correct++;s.score+=val;ts.correct++;}else{wrong++;var pen=q.negative_mark===undefined?(q.marks===undefined?.25:q.marks*.25):q.negative_mark;score-=pen;s.wrong++;s.score-=pen;ts.wrong++;}});
- var attempted=correct+wrong,acc=attempted?correct/attempted*100:0,max=qs.reduce(function(a,q){return a+(q.marks===undefined?1:q.marks);},0);currentResult={title:activeTest.title,exam:activeTest.profile.name,stage:activeTest.stage,mode:activeTest.mode,paperNo:activeTest.paperNo,score:score,maxMarks:max,correct:correct,wrong:wrong,skip:skip,accuracy:acc,time:time,sectionStats:sections,topicStats:topics,questions:cloneData(qs),responses:cloneData(responses),savedAt:Date.now()};
- var hist=readStore(STORE.history,[]);hist.unshift({title:currentResult.title,exam:currentResult.exam,stage:currentResult.stage,mode:currentResult.mode,paperNo:currentResult.paperNo,score:score,maxMarks:max,correct:correct,wrong:wrong,skip:skip,accuracy:acc,time:time,savedAt:Date.now(),topicStats:topics});writeStore(STORE.history,hist.slice(0,80));showResults(currentResult);showScreen("result");initHistory();}
+ var attempted=correct+wrong,acc=attempted?correct/attempted*100:0,max=qs.reduce(function(a,q){return a+(q.marks===undefined?1:q.marks);},0);currentResult={title:activeTest.title,exam:activeTest.profile.name,stage:activeTest.stage,mode:activeTest.mode,paperNo:activeTest.paperNo,score:Number(score.toFixed(6)),maxMarks:Number(max.toFixed(6)),correct:correct,wrong:wrong,skip:skip,accuracy:acc,time:time,sectionStats:sections,topicStats:topics,questions:cloneData(qs),responses:cloneData(responses),savedAt:Date.now()};
+ var hist=readStore(STORE.history,[]);hist.unshift({title:currentResult.title,exam:currentResult.exam,stage:currentResult.stage,mode:currentResult.mode,paperNo:currentResult.paperNo,score:Number(score.toFixed(6)),maxMarks:Number(max.toFixed(6)),correct:correct,wrong:wrong,skip:skip,accuracy:acc,time:time,savedAt:Date.now(),topicStats:topics});writeStore(STORE.history,hist.slice(0,200));showResults(currentResult);showScreen("result");initHistory();}
 function cloneData(x){return JSON.parse(JSON.stringify(x));}
-function showResults(res){$("resultSubtitle").textContent=res.title+" · "+new Date(res.savedAt).toLocaleString();$("scoreValue").textContent=Number(res.score).toFixed(1).replace(/\.0$/,"");$("scoreDenominator").textContent="/ "+Number(res.maxMarks).toFixed(0);$("resultTitle").textContent=res.accuracy>=85?"Strong accuracy — now improve speed":res.accuracy>=65?"Good base — tighten your weak areas":"Build accuracy with focused topic drills";$("resultDescription").textContent=res.correct+" correct · "+res.wrong+" incorrect · "+res.skip+" unanswered. Negative marking is included in the net score.";$("accuracyValue").textContent=res.accuracy.toFixed(1)+"%";$("correctValue").textContent=res.correct;$("wrongValue").textContent=res.wrong;$("skippedValue").textContent=res.skip;$("timeValue").textContent=Math.floor(res.time/60)+"m";
- $("sectionAnalysis").innerHTML=Object.values(res.sectionStats).map(function(s){var a=s.total?s.correct/s.total*100:0;return '<div><div class="analysis-row-head"><b>'+eh(s.name)+'</b><span>'+s.correct+'/'+s.total+' · '+a.toFixed(0)+'% · '+s.score.toFixed(1)+' marks</span></div><div class="analysis-bar"><span style="width:'+a+'%"></span></div><div class="analysis-insight">'+Math.floor(s.time/60)+'m '+s.time%60+'s spent · '+s.wrong+' incorrect · '+s.skipped+' skipped</div></div>';}).join("");
- var tps=Object.entries(res.topicStats).sort(function(a,b){return a[1].correct/Math.max(1,a[1].total)-b[1].correct/Math.max(1,b[1].total);});$("topicAnalysis").innerHTML=tps.slice(0,8).map(function(pair){var t=pair[0],s=pair[1],a=s.correct/Math.max(1,s.total)*100;return '<div><div class="analysis-row-head"><b>'+eh(t)+'</b><span>'+a.toFixed(0)+'% · '+s.correct+'/'+s.total+'</span></div><div class="analysis-bar"><span class="'+(a<50?"low":"")+'" style="width:'+a+'%"></span></div><div class="analysis-insight">'+Math.round(s.time/Math.max(1,s.total))+' sec/question · '+s.wrong+' wrong · '+s.skipped+' skipped</div></div>';}).join("");
+function showResults(res){$("resultSubtitle").textContent=res.title+" · "+new Date(res.savedAt).toLocaleString();$("scoreValue").textContent=Number(res.score).toFixed(2).replace(/\.?0+$/,"");$("scoreDenominator").textContent="/ "+Number(res.maxMarks).toFixed(0);$("resultTitle").textContent=res.accuracy>=85?"Strong accuracy — now improve speed":res.accuracy>=65?"Good base — tighten your weak areas":"Build accuracy with focused topic drills";$("resultDescription").textContent=res.correct+" correct · "+res.wrong+" incorrect · "+res.skip+" unanswered. Negative marking is included in the net score.";$("accuracyValue").textContent=res.accuracy.toFixed(1)+"%";$("correctValue").textContent=res.correct;$("wrongValue").textContent=res.wrong;$("skippedValue").textContent=res.skip;$("timeValue").textContent=Math.floor(res.time/60)+"m";
+ $("sectionAnalysis").innerHTML=Object.values(res.sectionStats).map(function(s){var a=(s.correct+s.wrong)?s.correct/(s.correct+s.wrong)*100:0;return '<div><div class="analysis-row-head"><b>'+eh(s.name)+'</b><span>'+s.correct+'/'+s.total+' · '+a.toFixed(0)+'% · '+s.score.toFixed(2)+' marks</span></div><div class="analysis-bar"><span style="width:'+a+'%"></span></div><div class="analysis-insight">'+Math.floor(s.time/60)+'m '+Math.floor(s.time%60)+'s spent · '+s.wrong+' incorrect · '+s.skipped+' skipped</div></div>';}).join("");
+ var tps=Object.entries(res.topicStats).sort(function(a,b){return a[1].correct/Math.max(1,a[1].total)-b[1].correct/Math.max(1,b[1].total);});$("topicAnalysis").innerHTML=tps.slice(0,8).map(function(pair){var t=pair[0],s=pair[1],a=s.correct/Math.max(1,s.correct+s.wrong)*100;return '<div><div class="analysis-row-head"><b>'+eh(t)+'</b><span>'+a.toFixed(0)+'% attempted accuracy · '+s.correct+'/'+s.total+'</span></div><div class="analysis-bar"><span class="'+(a<50?"low":"")+'" style="width:'+a+'%"></span></div><div class="analysis-insight">'+Math.round(s.time/Math.max(1,s.total))+' sec/question · '+s.wrong+' wrong · '+s.skipped+' skipped</div></div>';}).join("");
  var weak=tps.length?tps[0][0]:"Syllogism";$("nextStepsTitle").textContent="Next: practise "+weak+".";$("nextStepsText").textContent="Start at Easy, review each explanation, then attempt a Moderate timed topic set.";$("practiceWeakButton").dataset.topic=weak;$("reviewFilter").value="all";renderReview("all");}
-function renderReview(filter){if(!currentResult)return;var qs=currentResult.questions.filter(function(q){var r=currentResult.responses[q.id],ok=r.selected!==null&&r.selected===q.correct_index;if(filter==="wrong")return r.selected!==null&&!ok;if(filter==="skipped")return r.selected===null;if(filter==="correct")return ok;if(filter==="slow")return (r.timeSpent||0)>=60;return true;});$("questionReviewList").innerHTML=qs.slice(0,180).map(function(q){var r=currentResult.responses[q.id],ok=r.selected!==null&&r.selected===q.correct_index,status=r.selected===null?"skipped":ok?"correct":"wrong",yourAns=r.selected===null?(r.revealed?"Solution viewed":"Not answered"):eh(q.options[r.selected]);return '<article class="review-item"><div class="review-item-top"><span class="review-status '+status+'">'+status+'</span><span class="topic-chip">'+eh(q.topic)+'</span><span class="muted" style="font-size:11px">'+Math.round(r.timeSpent||0)+'s</span></div><div class="review-question">'+q.question+'</div><div class="review-meta">Your answer: '+yourAns+' · Correct: '+eh(q.options[q.correct_index])+'</div><div class="review-explanation">'+eh(q.explanation||"Review this question type and retry a fresh variant.")+'</div></article>';}).join("")||'<p class="muted">No questions match this filter.</p>';}
+function renderReview(filter){if(!currentResult)return;var qs=currentResult.questions.filter(function(q){var r=currentResult.responses[q.id],ok=r.selected!==null&&r.selected===q.correct_index;if(filter==="wrong")return r.selected!==null&&!ok;if(filter==="skipped")return r.selected===null;if(filter==="correct")return ok;if(filter==="slow")return (r.timeSpent||0)>=60;return true;});$("questionReviewList").innerHTML=qs.map(function(q){var r=currentResult.responses[q.id],ok=r.selected!==null&&r.selected===q.correct_index,status=r.selected===null?"skipped":ok?"correct":"wrong",yourAns=r.selected===null?(r.revealed?"Solution viewed":"Not answered"):eh(q.options[r.selected]);return '<article class="review-item"><div class="review-item-top"><span class="review-status '+status+'">'+status+'</span><span class="topic-chip">'+eh(q.topic)+'</span><span class="muted" style="font-size:11px">'+Math.round(r.timeSpent||0)+'s</span></div><div class="review-question">'+q.question+'</div><div class="review-meta">Your answer: '+yourAns+' · Correct: '+eh(q.options[q.correct_index])+'</div><div class="review-explanation">'+eh(q.explanation||"Review this question type and retry a fresh variant.")+'</div></article>';}).join("")||'<p class="muted">No questions match this filter.</p>';}
 function loadProfile(){
  var profile=readStore(STORE.profile,null);
  if(!profile||typeof profile!=="object")profile={name:"Muthamizh Kavi",createdAt:Date.now(),performance:{}};
@@ -1140,7 +1163,7 @@ function renderHistory(){
  $("progressEmptyNote").hidden=hasHist;
  $("recentList").hidden=!hasHist;
  if(!hasHist){$("recentList").innerHTML="";return;}
- $("recentList").innerHTML=hist.slice(0,6).map(function(h){return '<article class="recent-card"><b>'+eh(h.title)+'</b><span>'+new Date(h.savedAt).toLocaleDateString()+' · '+Number(h.score).toFixed(1).replace(/\.0$/,"")+'/'+Number(h.maxMarks).toFixed(0)+' · '+Number(h.accuracy).toFixed(0)+'% accuracy</span></article>';}).join("");
+ $("recentList").innerHTML=hist.slice(0,6).map(function(h){return '<article class="recent-card"><b>'+eh(h.title)+'</b><span>'+new Date(h.savedAt).toLocaleDateString()+' · '+Number(h.score).toFixed(2).replace(/\.?0+$/,"")+'/'+Number(h.maxMarks).toFixed(0)+' · '+Number(h.accuracy).toFixed(0)+'% accuracy</span></article>';}).join("");
 }
 function startTopicDirect(topic,section,autoStart){
  showScreen("lobby");
@@ -1189,7 +1212,7 @@ function init(){
   if($("examScreen").hidden||!$("confirmModal").hidden||paused)return;
   var tag=(e.target&&e.target.tagName||"").toLowerCase();
   if(tag==="input"&&e.target.type!=="radio"||tag==="select"||tag==="textarea")return;
-  if(e.key>="1"&&e.key<="4"){
+  if(e.key>="1"&&e.key<="5"){
    var radios=$("optionsBox").querySelectorAll('input[type="radio"]');
    var idx=Number(e.key)-1;
    if(radios[idx]&&!radios[idx].disabled){radios[idx].checked=true;radios[idx].dispatchEvent(new Event("change"));}
@@ -1207,10 +1230,11 @@ function init(){
   if(activeTest){$("examSelect").value=activeTest.exam;$("stageSelect").value=activeTest.stage;}
   updateMode();
   if(activeTest){
-   if(targetMode==="full")$("paperSelectLobby").value=String((activeTest.paperNo%50)+1);
+   if(targetMode==="full")$("paperSelectLobby").value=String((activeTest.paperNo%BankQuality.paperCount)+1);
    else{$("sectionSelect").value=String(activeTest.sectionIndexChoice||0);updateTopics();if(targetMode==="topic")$("topicSelect").value=activeTest.topic;$("difficultySelect").value=activeTest.difficulty||"Mixed";updatePattern();}
   }
  });
+ $("resetQuestionPool").addEventListener("click",function(){openModal({title:"Start a new revision cycle?",text:"Previously attempted questions may appear again. Saved scores will not be affected.",confirmLabel:"Reset revision cycle",cancelLabel:"Cancel",onConfirm:function(){writeStore(STORE.seen,[]);$("lobbyNotice").textContent="Revision cycle reset. Previous scores retained.";$("lobbyNotice").hidden=false;}});});
  $("clearHistoryButton").addEventListener("click",function(){openModal({title:"Clear saved history?",text:"This removes all completed test scores from this browser.",confirmLabel:"Clear history",cancelLabel:"Keep history",onConfirm:function(){writeStore(STORE.history,[]);initHistory();}});});
  document.querySelectorAll("[data-fast-topic]").forEach(function(b){b.addEventListener("click",function(){var x=b.dataset.fastTopic.split("|");startTopicDirect(x[1],x[0],true);});});
  window.addEventListener("beforeunload",function(){if(tickHandle)clearInterval(tickHandle);});

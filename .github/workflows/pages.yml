@@ -6,6 +6,14 @@ on:
     paths:
       - 'bank-exam-portal/**'
       - '.github/workflows/pages.yml'
+      - 'scripts/**'
+      - 'README.md'
+  pull_request:
+    branches: [main]
+    paths:
+      - 'bank-exam-portal/**'
+      - 'scripts/**'
+      - '.github/workflows/pages.yml'
   workflow_dispatch:
 
 permissions:
@@ -18,7 +26,20 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  quality:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Validate all mock papers and question generators
+        run: node scripts/validate.cjs && node scripts/validate-session.cjs
   deploy:
+    needs: quality
+    if: github.event_name != 'pull_request'
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}

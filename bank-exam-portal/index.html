@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#f4f6fa">
 <title>BankLab — Banking Exam Practice</title>
-<meta name="description" content="Simple, focused banking exam mock tests and topic drills for SBI, IBPS and RRB.">
+<meta name="description" content="Original banking exam practice mocks and topic drills for SBI, IBPS and RRB.">
 <link rel="stylesheet" href="styles.css">
 </head>
 <body>
@@ -17,6 +17,7 @@
     </a>
     <div class="topbar-actions">
       <span class="privacy-tag">Saved on this device</span>
+      <button id="resetQuestionPool" class="nav-link" type="button">Reset revision cycle</button>
       <button id="historyButton" class="nav-link" type="button">Recent scores</button>
     </div>
   </div>
@@ -160,7 +161,7 @@
 
   <section class="quick-topics" aria-label="One-click quick drills">
     <div class="section-head-row">
-      <span class="section-label">Start a 15-question drill right away</span>
+      <span class="section-label">Quick drills (up to 15 unused questions)</span>
       <button id="startWeakTopic" class="inline-link" type="button">Practise weakest topic →</button>
     </div>
     <div class="topic-preview-grid">
@@ -368,6 +369,9 @@
     </div>
   </section>
 </div>
+<script src="reading-sets.js"></script>
+<script src="quality.js"></script>
+<script src="bank-data.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

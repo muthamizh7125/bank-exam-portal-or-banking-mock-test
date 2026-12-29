@@ -1,109 +1,51 @@
-# BankExamPro — Banking Exam Simulation & Diagnostic Analytics Platform
+# BankLab — Banking Exam Practice
 
-An authentic, standalone **TCS iON-style** online mock examination and diagnostic coaching engine designed for **IBPS PO, SBI PO, IBPS Clerk, and RRB** aspirants.
+[Open the live simulator](https://muthamizh7125.github.io/bank-exam-portal-or-banking-mock-test/)
 
-## 1. Quick Start & Execution
+BankLab is an independent, English-language practice simulator. It is not an official SBI or IBPS exam, and its questions are original practice, not authenticated previous-year questions.
 
-This application is delivered as a modular, standalone web application located in this directory:
+## Objective mock papers
 
-* **Entry Point:** Open `index.html` in any modern web browser (Google Chrome, Microsoft Edge, Mozilla Firefox, Safari).
+Each exam/stage offers ten reproducible, numbered mock papers (120 in total across the six exam profiles). Full mocks follow section-level question counts, marks and timing. Sectional and topic drills provide further generated practice. Untimed topic mode permits explanations, replacement and pausing; full mocks do not.
 
-* **Zero Dependencies:** Works directly offline via `file://` or hosted on any static hosting service like GitHub Pages, Vercel, or Netlify.
+| Exam | Prelims (questions / marks / minutes) | Mains (questions / marks / minutes) |
+|---|---:|---:|
+| SBI Junior Associate | 100 / 100 / 60 | 190 / 200 / 160 |
+| SBI PO | 100 / 100 / 60 | 170 / 200 / 180 |
+| IBPS CSA (Clerk) | 100 / 100 / 60 | 155 / 200 / 120 |
+| IBPS PO | 100 / 100 / 60 | 145 / 200 / 160 |
+| RRB Office Assistant | 80 / 80 / 45 | 200 / 200 / 120 |
+| RRB Officer Scale I | 80 / 80 / 45 | 200 / 200 / 120 |
 
-* **Component Architecture:**
+Reference patterns are based on 2025 recruitment documents: [IBPS CSA XV](https://www.ibps.in/wp-content/uploads/DetailedNotification_CRP_CSA_XV_Final_for_Website_12.9.2025.pdf), [IBPS PO XV](https://www.ibps.in/wp-content/uploads/Detailed-Notification_CRP-PO-XV_10.7.25.pdf), [IBPS RRB XIV](https://www.ibps.in/wp-content/uploads/CRP-RRBs-XIV_Final_AD-27.09.25.pdf), [SBI JA](https://sbi.co.in/documents/77530/52947104/JA%2B2025%2B-Detailed%2BAdvt.pdf), and [SBI PO Mains handout](https://sbi.co.in/documents/77530/0/SBI%2B%28PO%29%2BMAINS%2BIH%2BEng%2B2025%2B%281%29.pdf). Check the notification for your actual cycle. PO descriptive tests and Hindi-language RRB papers are not included.
 
-  * `index.html`: Main user interface with TCS iON structure, navigation, and modals.
+## Quality and behavior
 
-  * `styles.css`: Complete styling rules for the TCS iON theme, 5-color palette, timer, and diagnostic dashboard.
+- Linked five-question arrangement sets (linear, circular, floor, box, scheduling, floor/department). A permutation solver counts valid arrangements; a set is accepted only with a unique solution.
+- Shared reading passages and linked data-interpretation sets, including visual charts, caselets, missing data and weighted calculations.
+- Structural validation rejects empty explanations, equivalent ratio options and repeated stems within a paper. It does not prove the semantic correctness of every legacy question.
+- Difficulty is a template-based estimate, not calibrated against candidate data. Generated variants and finite English/awareness pools can repeat across papers. Topic/section drills track used stems locally and may offer fewer questions rather than invent fillers. Reset the revision cycle when needed.
+- Timing is deadline-based. Wrong answers deduct one quarter of question marks; unanswered questions score zero. Section totals are matched, but individual mark weights are evenly approximated rather than official undisclosed weights.
+- General/financial awareness includes static revision, not a live current-affairs service. No guaranteed exam cutoffs or results.
+- All processing runs client-side. There is no login, server, credential store, token, or cross-device sync. Scores and practice history remain in browser localStorage. Answer keys are accessible in the client bundle: this is personal practice, not a secure proctored assessment.
 
-  * `app.js`: Application logic handling timer controllers, 20-min auto-locks, radio state machine, and 4-quadrant analytics calculations.
+## Development and verification
 
-  * `questions_bank.json`: Structured database containing multiple full-length mock papers with questions, options, benchmarks, and solutions.
+The only application source is `bank-exam-portal/`; GitHub Pages deploys this folder. Open its index.html or serve it with a static web server.
 
-## 2. Platform Architecture & Features
+- `app.js`: profiles, topic generators, timer, scoring, navigation, review.
+- `quality.js`: linked question generation, arrangement solver, validation and selection.
+- `reading-sets.js`: original reading comprehension sets.
+- `questions_bank.json`: curated legacy bank (300 records).
+- `bank-data.js`: generated offline-compatible bank bundle; regenerate after JSON edits.
+- `scripts/validate.cjs`: checks all 120 mock forms for correct counts, marks, reproducibility, duplicates, option integrity, arrangement uniqueness and sampled topic generators.
 
-### Authentic TCS iON Examination Interface
+From the repository root, run:
 
-* **5-Color Interactive Palette:**
-
-  * 🟩 **Answered:** Evaluated in final score.
-
-  * 🟥 **Not Answered:** Visited but skipped.
-
-  * ⬜ **Not Visited:** Not yet viewed.
-
-  * 🟪 **Marked for Review:** Marked for reconsideration (not evaluated).
-
-  * 🟪🟩 **Answered & Marked for Review:** Answered and flagged (evaluated in final score).
-
-* **Strict Sectional Timing Engine:**
-
-  * Strict 20-minute timer lock per section (English $\rightarrow$ Quant $\rightarrow$ Reasoning).
-
-  * Auto-submits and transitions to the next section when the 20 minutes expire.
-
-  * Option to toggle **Practice Mode** for flexible revision across sections.
-
-* **Standard Marking Scheme:** $+1.00$ for correct answers, $-0.25$ negative marking for wrong answers.
-
-## 3. Deep Diagnostic & Time-Analytics Engine
-
-The platform does not merely display a raw score; it diagnoses **time efficiency and tactical decision-making**:
-
-### The 4-Quadrant Matrix
-
-1. 🚨 **Fatal Time Traps (**$>90\text{s}$ **& Incorrect):** Identifies questions where you sank excessive time AND incurred negative penalties. (The #1 reason aspirants miss cut-offs).
-
-2. ⏳ **Inefficient Solves (**$>90\text{s}$ **& Correct):** Questions where your concept was sound, but your method was too slow. Flags areas needing shortcut formulas or approximation.
-
-3. ⚠️ **Careless Mistakes (**$<30\text{s}$ **& Incorrect):** Rushed reading or arithmetic slips. Highlights where calm reading prevents point loss.
-
-4. 🎯 **The Sweet Spot (**$<45\text{s}$ **& Correct):** Your core strength zones demonstrating high velocity and precision.
-
-### Performance Analytics
-
-* **Cutoff Comparison:** Direct benchmark comparison against expected category and sectional cutoffs.
-
-* **Topic-Wise Strength Heatmap:** Tracks accuracy, average solve time, and proficiency rank across Arithmetic, Puzzles, DI, Syllogisms, Reading Comprehension, and more.
-
-* **Filterable Solution Review:** Step-by-step mathematical working, grammatical explanations, and logical puzzle solutions filterable by *All*, *Incorrect*, *Traps*, *Correct*, and *Unattempted*.
-
-## 4. Question Bank Structure & Scaling to 50+ Papers
-
-The platform currently includes full-length, non-repeating 100-question prelims papers with distinct questions:
-
-1. **Paper 1:** IBPS PO Prelims Live Mock 1 (Moderate standard difficulty).
-
-2. **Paper 2:** SBI PO Prelims Live Challenger Mock 2 (High-difficulty arithmetic, complex circular & box puzzles, ESG banking RC).
-
-### Adding Papers (Up to 50+ Papers)
-
-All papers follow a standardized JSON schema stored in `questions_bank.json`. To add **Paper 3 through Paper 50**, add a new entry to the dictionary:
-
-```
-"paper_03": {
-  "id": "paper_03",
-  "title": "IBPS Clerk Prelims Live Speed Drill 3",
-  "exam": "IBPS Clerk",
-  "difficulty": "Easy to Moderate",
-  "cutoff": 74.0,
-  "sectional_cutoffs": { "english": 18.0, "quant": 26.0, "reasoning": 28.0 },
-  "questions": [
-    {
-      "id": "Q_01",
-      "section": "english",
-      "section_name": "English Language",
-      "topic": "Reading Comprehension",
-      "difficulty": "Moderate",
-      "benchmark_seconds": 45,
-      "question": "Question text with HTML formatting...",
-      "options": ["Option A", "Option B", "Option C", "Option D", "Option E"],
-      "correct_index": 0,
-      "explanation": "Step-by-step solution and reasoning..."
-    }
-  ]
-}
-
+```sh
+node scripts/build-bank.cjs
+node scripts/validate.cjs
+node scripts/validate-session.cjs
 ```
 
-The dropdown selector on the top bar automatically detects all registered papers.
+Deployment requires the automated validation to pass.
