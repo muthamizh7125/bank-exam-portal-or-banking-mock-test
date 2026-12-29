@@ -36,7 +36,7 @@ jobs:
         with:
           node-version: '22'
       - name: Validate all mock papers and question generators
-        run: node scripts/validate.cjs && node scripts/validate-session.cjs && node scripts/validate-topics.cjs
+        run: node scripts/validate.cjs && node scripts/validate-session.cjs && node scripts/validate-topics.cjs && node scripts/validate-fresh.cjs
   deploy:
     needs: quality
     if: github.event_name != 'pull_request'

@@ -151,7 +151,8 @@ var BankQuality=(function(){
  }
  function isPuzzle(t){return /seating|puzzles|floor|box|scheduling|month-date|variables/i.test(t);}
  function isDI(t){return /data interpretation|tabular di|bar graph|line graph|pie chart|caselet|missing di|radar di/i.test(t);}
- function one(sec,topic,diff,seed){
+ function one(sec,topic,diff,seed,fresh=false){
+  if(fresh&&typeof FreshContent!=="undefined"&&(sec.id==="awareness"||sec.id==="english")&&seed%2===0){let item=FreshContent.generate(sec,topic,diff,seed);if(item)return item;}
   if(typeof PracticeVariants!=="undefined"&&(PracticeVariants.bySubject[sec.id==="reasonComp"?"reasoning":sec.id]||[]).includes(topic))return PracticeVariants.generate(sec,topic,diff,seed);
   if(isPuzzle(topic))return puzzle(sec,topic,diff,seed)[seed%5];
   if(isDI(topic))return di(sec,topic,diff,seed)[seed%5];
@@ -162,14 +163,14 @@ var BankQuality=(function(){
   if(sec.id==="english"&&seed%3===0){let q=fromBank(sec,topic,diff,seed);if(q)return q;}
   return genQ(sec.id,topic,diff,seed);
  }
- function unique(sec,topic,diff,seed,used,runSet){
-  for(let i=0;i<160;i++){let q=one(sec,topic,diff,(seed+Math.imul(i,104729))>>>0);if(!valid(q))continue;let f=key(q);if(!used.has(f)&&!runSet.has(f)){used.add(f);runSet.add(f);return finish(q,sec);}}
+ function unique(sec,topic,diff,seed,used,runSet,fresh=false){
+  for(let i=0;i<160;i++){let q;try{q=one(sec,topic,diff,(seed+Math.imul(i,104729))>>>0,fresh);}catch(e){continue;}if(!valid(q))continue;let f=key(q);if(!used.has(f)&&!runSet.has(f)){used.add(f);runSet.add(f);return finish(q,sec);}}
   return null;
  }
  function build(sections,options){
   let {mode,stage,seed,topic,difficulty,seen}=options,items=[],run=new Set(),chosen=sections.map(s=>({...s})),r=rng(seed);
   for(let si=0;si<chosen.length;si++){
-   let sec=chosen[si],out=[],base=(seed+Math.imul(si+1,982451653))>>>0,tps=topicsFor(sec.id);
+   let sec=chosen[si],out=[],base=(seed+Math.imul(si+1,982451653))>>>0,tps=options.fresh&&typeof TopicCatalog!=="undefined"?TopicCatalog.list(sec.id):topicsFor(sec.id);
    let reasoning=/reason/i.test(sec.id),quant=/quant|data/.test(sec.id);
    let ptopics=reasoning?["Linear Seating Arrangements","Circular Seating Arrangements","Floor Puzzle","Box Puzzle","Scheduling Puzzle","Multi-variable Floor Puzzle"]:quant?["Tabular DI","Bar Graph DI","Line Graph DI","Pie Chart DI","Caselet DI","Missing DI","Radar DI"]:[];
    let readingMode=sec.id==="english"&&(mode!=="topic"||/reading comprehension/i.test(topic));
@@ -180,22 +181,30 @@ var BankQuality=(function(){
     let t=mode==="topic"?topic:ptopics[(k+options.paperNo+si)%ptopics.length],group;
     for(let j=0;j<100;j++){
      let sd=(base+Math.imul(k+1,13007)+Math.imul(j,104729))>>>0;
-     group=reasoning?puzzle(sec,t,level(k),sd):di(sec,t,level(k),sd);
+     try{group=reasoning?puzzle(sec,t,level(k),sd):di(sec,t,level(k),sd);}catch(e){continue;}
      let keys=group.map(key);if(group.every(valid)&&new Set(keys).size===keys.length&&!keys.some(f=>seen.has(f)||run.has(f))){group.forEach(q=>{let f=key(q);seen.add(f);run.add(f);out.push(finish(q,sec));});break;}
     }
    }
    let singles=mode==="topic"?[topic]:shuffle(tps.filter(t=>!isPuzzle(t)&&!isDI(t)),r);
    if(!singles.length)singles=tps;
    for(let i=out.length;i<sec.count;i++){
-    let q=null;for(let k=0;k<singles.length;k++){let t=singles[(i+k)%singles.length];q=unique(sec,t,level(i),(base+Math.imul(i+1,7919)+Math.imul(k,104729))>>>0,seen,run);if(q)break;}
+    let q=null;for(let k=0;k<singles.length;k++){let t=singles[(i+k)%singles.length];q=unique(sec,t,level(i),(base+Math.imul(i+1,7919)+Math.imul(k,104729))>>>0,seen,run,!!options.fresh);if(q)break;}
     if(!q)break;out.push(q);
    }
-   if(!out.length||mode==="full"&&out.length!==sec.count)throw Error("Not enough validated questions for "+sec.name+". Please choose another paper or a different topic. No filler questions were added.");
+   if(!out.length||mode==="full"&&out.length!==sec.count)throw Error("Not enough unseen validated questions for "+sec.name+". "+(mode==="full"?"A full-length fresh mock cannot be created without repeating questions. Try a different subject or use topic practice.":"Try another topic or subject.")+" Revision repeats are never added automatically.");
    if(out.length<sec.count){sec.marks=sec.marks*out.length/sec.count;sec.count=out.length;}
    // Use documented section totals. Individual weight distributions are simulator approximations.
    let value=sec.marks/sec.count;out.forEach((q,i)=>{q.id=sec.id+"_"+si+"_"+i+"_"+q.id;q.marks=value;q.negative_mark=value*.25;});items.push(...out);
   }
   return {sections:chosen,items};
  }
- return {paperCount,optionKey,key,valid,puzzle,di,enhancedQuant,logic,reading,one,unique,build};
+ function buildFresh(sections,options){
+  // All modes share the same exact-stem ledger. Never mutate the caller's ledger on failure.
+  const previous=options.seen||new Set(),ledger=new Set(previous);
+  const built=build(sections,{...options,fresh:true,seen:ledger});
+  const keys=built.items.map(key);
+  if(new Set(keys).size!==keys.length||keys.some(k=>previous.has(k))||built.items.some(q=>!valid(q)))throw Error("The new session did not pass question validation; no questions have been reserved.");
+  return {...built,ledger};
+ }
+ return {paperCount,optionKey,key,valid,puzzle,di,enhancedQuant,logic,reading,one,unique,build,buildFresh};
 })();

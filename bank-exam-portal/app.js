@@ -21,7 +21,7 @@ var PROFILES={
 var clockDeadline=0,lastQuestionTick=0,activeTest=null,responses={},sectionIndex=0,questionIndex=0,sectionRemaining=0,overallRemaining=0,tickHandle=null,paused=false,currentResult=null,selectedMode="full",selectedProfile=null,sectionCursors={},modalConfirmHandler=null;
 
 function readStore(k,d){try{var x=JSON.parse(localStorage.getItem(k));return x===null||x===undefined?d:x;}catch(e){return d;}}
-function writeStore(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch(e){console.warn("Unable to save local BankLab data",e);}}
+function writeStore(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true;}catch(e){console.warn("Unable to save local BankLab data",e);return false;}}
 function strip(s){return String(s||"").replace(/<[^>]*>/g," ").replace(/&nbsp;/g," ").replace(/\s+/g," ").trim().toLowerCase();}
 function fp(q){return strip(q.question)+"|"+(q.options||[]).map(strip).sort().join("|")+"|"+String(q.topic||"").toLowerCase();}
 function hash(s){var h=2166136261;for(var i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619);}return h>>>0;}
@@ -61,7 +61,7 @@ function updateTopics(){
  if(opts.includes(previous))$("topicSelect").value=previous;
 }
 function updatePattern(){var p=PROFILES[$("examSelect").value],stage=$("stageSelect").value,secs=p[stage],count=secs.reduce(function(a,s){return a+s.count;},0),mins=secs.reduce(function(a,s){return a+s.minutes;},0),title=p.name+" "+(stage==="prelims"?"Prelims":"Mains"),desc;
- if(selectedMode==="full"){desc=count+" questions · "+mins+" minutes"+(p.compositePrelims&&stage==="prelims"?" · composite timer":" · separately timed sections");$("startButton").textContent="Start full mock →";}
+ if(selectedMode==="full"){desc=count+" questions · "+mins+" minutes · fresh questions only"+(p.compositePrelims&&stage==="prelims"?" · composite timer":" · separately timed sections");$("startButton").textContent="Start full mock →";}
  else if(selectedMode==="section"){var s=secs[Number($("sectionSelect").value)||0];desc=s.count+" questions · "+s.minutes+" minutes · "+$("difficultySelect").value.toLowerCase()+" level";$("startButton").textContent="Start section test →";}
  else{desc="Up to "+$("questionCount").value+" questions · "+$("difficultySelect").value.toLowerCase()+" · "+($("timerMode").value==="untimed"?"untimed":Math.max(5,Math.ceil(Number($("questionCount").value)*.55))+" min");$("startButton").textContent="Start practice →";}
  if(selectedMode==="full"&&stage==="mains")desc+=" · static awareness practice";
@@ -71,7 +71,8 @@ function updatePattern(){var p=PROFILES[$("examSelect").value],stage=$("stageSel
 }
 function renderPaperOptions(){$("paperSelectLobby").innerHTML=Array.from({length:BankQuality.paperCount},function(_,i){return '<option value="'+(i+1)+'">Mock Paper '+String(i+1).padStart(2,"0")+'</option>';}).join("");}
 function getSecQs(sec){return activeTest.questions.filter(function(q){return q.section===sec.id;});}
-function fingerprintSeen(){var v=readStore(STORE.seen,[]);return new Set(Array.isArray(v)?v:[]);}
+function fingerprintSeen(){try{var raw=localStorage.getItem(STORE.seen);if(raw===null)return new Set();var v=JSON.parse(raw);if(!Array.isArray(v)||v.some(x=>typeof x!=="string"))return null;return new Set(v);}catch(e){return null;}}
+function reserveFresh(ledger){if(!writeStore(STORE.seen,Array.from(ledger)))throw Error("Cannot save the no-repeat ledger on this device. Free some browser storage or allow local storage before starting a new session.");}
 function pickLevel(i,count,r){var part=i/Math.max(1,count);if(part<.25)return "Easy";if(part<.72)return "Moderate";return r()<.6?"Moderate":"Hard";}
 function sectionQuestion(sec,topic,diff,seed,qtext,answer,wrong,explain,bench){
  var rr=rng(seed^0x9e3779b9),opts=[String(answer)],keys=new Set([BankQuality.optionKey(answer)]);
@@ -969,7 +970,7 @@ function bankLabPuzzleQuestion(topic,r,mk,diff){
 function hardPuzzleTime(diff){return diff==="Hard"?75:diff==="Moderate"?60:45;}
 
 function makeUnique(sec,topic,diff,seed,used,runSet){
- return BankQuality.unique(sec,topic,diff,seed,used,runSet);
+ return BankQuality.unique(sec,topic,diff,seed,used,runSet,true);
 }
 function launchTest(){
  var exam=$("examSelect").value,stage=$("stageSelect").value,mode=modeValue(),prof=PROFILES[exam],all=prof[stage].map(function(s){return Object.assign({},s);}),secIndex=Number($("sectionSelect").value)||0,section=all[secIndex],topic=$("topicSelect").value,paperNo=Number($("paperSelectLobby").value)||1,used=fingerprintSeen(),runSet=new Set(),seq=(Number(readStore(STORE.seq,0))||0)+1;
@@ -977,10 +978,11 @@ function launchTest(){
  var chosen=all;if(mode==="section")chosen=[section];if(mode==="topic")chosen=[Object.assign({},section,{count:Number($("questionCount").value)||20,minutes:$("timerMode").value==="untimed"?0:Math.max(5,Math.ceil((Number($("questionCount").value)||20)*.55)),marks:Number($("questionCount").value)||20})];
  var baseSeed=mode==="full"?hash(["BankLab-v3",exam,stage,paperNo].join("|")):hash([exam,stage,mode,section.id,topic,seq,Date.now()].join("|")),items=[],diffChoice=$("difficultySelect").value;
  try{
-  var built=BankQuality.build(chosen,{mode:mode,stage:stage,seed:baseSeed,topic:topic,difficulty:diffChoice,seen:mode==="full"?new Set():used,paperNo:paperNo});
+  if(!used)throw Error("The no-repeat history is unavailable. Allow browser storage or explicitly reset the revision cycle before starting.");
+  var built=BankQuality.buildFresh(chosen,{mode:mode,stage:stage,seed:baseSeed,topic:topic,difficulty:diffChoice,seen:used,paperNo:paperNo});
   items=built.items;chosen=built.sections;
   if(mode!=="full"&&chosen[0].count<(mode==="topic"?Number($("questionCount").value):section.count)){alert("Only "+chosen[0].count+" unused validated questions are available. Starting a shorter session without duplicates.");}
-  if(mode!=="full")writeStore(STORE.seen,Array.from(used).slice(-30000));
+  reserveFresh(built.ledger);
  }catch(e){$("lobbyNotice").textContent=e.message;$("lobbyNotice").hidden=false;return;}
  activeTest={exam:exam,stage:stage,mode:mode,profile:prof,sections:chosen,allProfileSections:all,paperNo:paperNo,topic:topic,sectionIndexChoice:secIndex,difficulty:diffChoice,seed:baseSeed,questions:items,title:mode==="full"?prof.name+" · "+(stage==="prelims"?"Prelims":"Mains")+" · Mock "+String(paperNo).padStart(2,"0"):mode==="section"?prof.name+" · "+section.name+" Sectional Mock":prof.name+" · "+topic+" Practice",untimed:mode==="topic"&&$("timerMode").value==="untimed",composite:!!prof.compositePrelims&&stage==="prelims"&&mode==="full",separatelyTimed:!(!!prof.compositePrelims&&stage==="prelims"&&mode==="full")};
  responses={};items.forEach(function(q){responses[q.id]={selected:null,marked:false,timeSpent:0,visited:false};});
@@ -1052,16 +1054,17 @@ function replaceLearnedQuestion(){
  var sec=activeTest.sections.find(function(item){return item.id===old.section;});
  if(!sec)return;
  var used=fingerprintSeen(),runSet=new Set();
+ if(!used){$("learningBox").insertAdjacentHTML("beforeend","<p>The no-repeat history is unavailable. New questions cannot be reserved.</p>");return;}
  activeTest.questions.forEach(function(q){if(q.id!==old.id)runSet.add(BankQuality.key(q));});
  var seed=hash(String(activeTest.seed)+"|learn-next|"+old.id+"|"+Date.now()+"|"+Math.random());
  var fresh=makeUnique(sec,old.topic,old.difficulty||"Moderate",seed,used,runSet);
  if(!fresh){$("learningBox").insertAdjacentHTML("beforeend","<p>No unused question is available for this topic. Choose another topic or restart a revision cycle.</p>");return;}
+ try{reserveFresh(used);}catch(e){$("learningBox").insertAdjacentHTML("beforeend","<p>"+eh(e.message)+"</p>");return;}
  accrueQuestionTime(Date.now());
  fresh.marks=old.marks;fresh.negative_mark=old.negative_mark;fresh.section=old.section;fresh.section_name=old.section_name;
  activeTest.questions[absoluteIndex]=fresh;
  delete responses[old.id];
  responses[fresh.id]={selected:null,marked:false,timeSpent:oldResponse.timeSpent||0,visited:true,revealed:false};
- writeStore(STORE.seen,Array.from(used).slice(-15000));
  renderAll();
 }
 function renderQuestion(){
@@ -1235,7 +1238,7 @@ function init(){
    else{$("sectionSelect").value=String(activeTest.sectionIndexChoice||0);updateTopics();if(targetMode==="topic")$("topicSelect").value=activeTest.topic;$("difficultySelect").value=activeTest.difficulty||"Mixed";if(targetMode==="topic"){$("timerMode").value=activeTest.untimed?"untimed":"timed";var original=String(activeTest.sections[0].count);if([...$("questionCount").options].some(o=>o.value===original))$("questionCount").value=original;}updatePattern();TopicCatalog.render();}
   }
  });
- $("resetQuestionPool").addEventListener("click",function(){openModal({title:"Start a new revision cycle?",text:"Previously attempted questions may appear again. Saved scores will not be affected.",confirmLabel:"Reset revision cycle",cancelLabel:"Cancel",onConfirm:function(){writeStore(STORE.seen,[]);$("lobbyNotice").textContent="Revision cycle reset. Previous scores retained.";$("lobbyNotice").hidden=false;}});});
+ $("resetQuestionPool").addEventListener("click",function(){openModal({title:"Start a new revision cycle?",text:"This explicitly clears the no-repeat ledger for all practice modes. Questions from previous revision cycles may appear again. Saved scores will not be affected.",confirmLabel:"Reset revision cycle",cancelLabel:"Cancel",onConfirm:function(){if(!writeStore(STORE.seen,[])){$("lobbyNotice").textContent="Unable to reset the no-repeat ledger. Browser storage may be unavailable.";$("lobbyNotice").hidden=false;return;}$("lobbyNotice").textContent="Revision cycle reset. Repeats are allowed from earlier cycles. Previous scores retained.";$("lobbyNotice").hidden=false;}});});
  $("clearHistoryButton").addEventListener("click",function(){openModal({title:"Clear saved history?",text:"This removes all completed test scores from this browser.",confirmLabel:"Clear history",cancelLabel:"Keep history",onConfirm:function(){writeStore(STORE.history,[]);initHistory();}});});
  document.querySelectorAll("[data-fast-topic]").forEach(function(b){b.addEventListener("click",function(){var x=b.dataset.fastTopic.split("|");startTopicDirect(x[1],x[0],true);});});
  window.addEventListener("beforeunload",function(){if(tickHandle)clearInterval(tickHandle);});
