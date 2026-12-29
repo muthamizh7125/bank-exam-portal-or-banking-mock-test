@@ -19,6 +19,10 @@ Each exam/stage offers ten reproducible, numbered mock papers (120 in total acro
 
 Reference patterns are based on 2025 recruitment documents: [IBPS CSA XV](https://www.ibps.in/wp-content/uploads/DetailedNotification_CRP_CSA_XV_Final_for_Website_12.9.2025.pdf), [IBPS PO XV](https://www.ibps.in/wp-content/uploads/Detailed-Notification_CRP-PO-XV_10.7.25.pdf), [IBPS RRB XIV](https://www.ibps.in/wp-content/uploads/CRP-RRBs-XIV_Final_AD-27.09.25.pdf), [SBI JA](https://sbi.co.in/documents/77530/52947104/JA%2B2025%2B-Detailed%2BAdvt.pdf), and [SBI PO Mains handout](https://sbi.co.in/documents/77530/0/SBI%2B%28PO%29%2BMAINS%2BIH%2BEng%2B2025%2B%281%29.pdf). Check the notification for your actual cycle. PO descriptive tests and Hindi-language RRB papers are not included.
 
+## Topic practice
+
+The topic-first lobby provides grouped topics per exam and stage, searchable subject navigation, completion/accuracy filters and individual practice controls. Twenty-three additional individual drills (16 Quant and 7 Reasoning) separate formerly combined topics and add wrong-number-series, code deductions, and direction/ranking practice. The existing numbered mocks are unchanged. Topic progress is based on answered questions in saved local history.
+
 ## Quality and behavior
 
 - Linked five-question arrangement sets (linear, circular, floor, box, scheduling, floor/department). A permutation solver counts valid arrangements; a set is accepted only with a unique solution.
@@ -35,6 +39,8 @@ The only application source is `bank-exam-portal/`; GitHub Pages deploys this fo
 
 - `app.js`: profiles, topic generators, timer, scoring, navigation, review.
 - `quality.js`: linked question generation, arrangement solver, validation and selection.
+- `topic-catalog.js`: subject grouping, search, progress and selection.
+- `practice-variants.js`: individual Quant and Reasoning drill generators.
 - `reading-sets.js`: original reading comprehension sets.
 - `questions_bank.json`: curated legacy bank (300 records).
 - `bank-data.js`: generated offline-compatible bank bundle; regenerate after JSON edits.
@@ -46,6 +52,7 @@ From the repository root, run:
 node scripts/build-bank.cjs
 node scripts/validate.cjs
 node scripts/validate-session.cjs
+node scripts/validate-topics.cjs
 ```
 
 Deployment requires the automated validation to pass.

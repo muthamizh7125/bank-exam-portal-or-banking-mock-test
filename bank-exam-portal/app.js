@@ -38,29 +38,36 @@ function groupTopic(t){t=String(t).toLowerCase();if(/rbi|banking|financial aware
 function modeValue(){return document.querySelector('input[name="practiceMode"]:checked').value;}
 function syncPillGroups(){
  var stageVal=$("stageSelect").value;
- document.querySelectorAll("[data-stage]").forEach(function(b){b.classList.toggle("active",b.dataset.stage===stageVal);});
+ document.querySelectorAll("[data-stage]").forEach(function(b){b.classList.toggle("active",b.dataset.stage===stageVal);b.setAttribute("aria-pressed",String(b.dataset.stage===stageVal));});
  var diffVal=$("difficultySelect").value;
- document.querySelectorAll("[data-diff]").forEach(function(b){b.classList.toggle("active",b.dataset.diff===diffVal);});
+ document.querySelectorAll("[data-diff]").forEach(function(b){b.classList.toggle("active",b.dataset.diff===diffVal);b.setAttribute("aria-pressed",String(b.dataset.diff===diffVal));});
  var countVal=$("questionCount").value;
- document.querySelectorAll("[data-count]").forEach(function(b){b.classList.toggle("active",b.dataset.count===countVal);});
+ document.querySelectorAll("[data-count]").forEach(function(b){b.classList.toggle("active",b.dataset.count===countVal);b.setAttribute("aria-pressed",String(b.dataset.count===countVal));});
  var timerVal=$("timerMode").value;
- document.querySelectorAll("[data-timer]").forEach(function(b){b.classList.toggle("active",b.dataset.timer===timerVal);});
+ document.querySelectorAll("[data-timer]").forEach(function(b){b.classList.toggle("active",b.dataset.timer===timerVal);b.setAttribute("aria-pressed",String(b.dataset.timer===timerVal));});
 }
 function updateMode(){
+ var oldOption=$("sectionSelect").selectedOptions[0],oldId=oldOption&&oldOption.dataset.sectionId;
  selectedMode=modeValue();selectedProfile=PROFILES[$("examSelect").value];var secs=selectedProfile[$("stageSelect").value];
- $("sectionField").hidden=selectedMode==="full";$("topicField").hidden=selectedMode!=="topic";$("difficultyField").hidden=selectedMode==="full";$("paperField").hidden=selectedMode!=="full";$("countField").hidden=selectedMode!=="topic";$("timerModeField").hidden=selectedMode!=="topic";
- $("sectionSelect").innerHTML=secs.map(function(s,i){return '<option value="'+i+'">'+eh(s.name)+' ('+s.count+' Qs)</option>';}).join("");
- updateTopics();document.querySelectorAll(".mode-option").forEach(function(el){el.classList.toggle("selected",el.querySelector("input").checked);});syncPillGroups();updatePattern();
+ $("sectionField").hidden=selectedMode!=="section";$("topicField").hidden=true;$("difficultyField").hidden=selectedMode==="full";$("paperField").hidden=selectedMode!=="full";$("countField").hidden=selectedMode!=="topic";$("timerModeField").hidden=selectedMode!=="topic";
+ $("topicCatalog").hidden=selectedMode!=="topic";$("selectedTopicCard").hidden=selectedMode!=="topic";$("setupBody").classList.toggle("catalog-mode",selectedMode==="topic");
+ $("sectionSelect").innerHTML=secs.map(function(s,i){return '<option value="'+i+'" data-section-id="'+eh(s.id)+'">'+eh(s.name)+' ('+s.count+' Qs)</option>';}).join("");
+ var next=secs.findIndex(s=>s.id===oldId);if(next<0&&selectedMode==="topic")next=secs.findIndex(s=>/^reason/.test(s.id));$("sectionSelect").value=String(Math.max(0,next));
+ $("topicSearch").value="";$("topicProgressFilter").value="all";updateTopics();document.querySelectorAll(".mode-option").forEach(function(el){el.classList.toggle("selected",el.querySelector("input").checked);});syncPillGroups();updatePattern();TopicCatalog.render();
 }
-function updateTopics(){var p=PROFILES[$("examSelect").value],sec=p[$("stageSelect").value][Number($("sectionSelect").value)||0];var opts=topicsFor(sec?sec.id:"reasoning");$("topicSelect").innerHTML=opts.map(function(t){return '<option value="'+eh(t)+'">'+eh(t)+'</option>';}).join("");}
+function updateTopics(){
+ var p=PROFILES[$("examSelect").value],sec=p[$("stageSelect").value][Number($("sectionSelect").value)||0],previous=$("topicSelect").value,opts=TopicCatalog.list(sec?sec.id:"reasoning");
+ $("topicSelect").innerHTML=opts.map(function(t){return '<option value="'+eh(t)+'">'+eh(t)+'</option>';}).join("");
+ if(opts.includes(previous))$("topicSelect").value=previous;
+}
 function updatePattern(){var p=PROFILES[$("examSelect").value],stage=$("stageSelect").value,secs=p[stage],count=secs.reduce(function(a,s){return a+s.count;},0),mins=secs.reduce(function(a,s){return a+s.minutes;},0),title=p.name+" "+(stage==="prelims"?"Prelims":"Mains"),desc;
  if(selectedMode==="full"){desc=count+" questions · "+mins+" minutes"+(p.compositePrelims&&stage==="prelims"?" · composite timer":" · separately timed sections");$("startButton").textContent="Start full mock →";}
  else if(selectedMode==="section"){var s=secs[Number($("sectionSelect").value)||0];desc=s.count+" questions · "+s.minutes+" minutes · "+$("difficultySelect").value.toLowerCase()+" level";$("startButton").textContent="Start section test →";}
- else{desc=$("questionCount").value+" questions · "+$("difficultySelect").value.toLowerCase()+" · "+($("timerMode").value==="untimed"?"untimed":"timed");$("startButton").textContent="Start topic drill →";}
+ else{desc="Up to "+$("questionCount").value+" questions · "+$("difficultySelect").value.toLowerCase()+" · "+($("timerMode").value==="untimed"?"untimed":Math.max(5,Math.ceil(Number($("questionCount").value)*.55))+" min");$("startButton").textContent="Start practice →";}
  if(selectedMode==="full"&&stage==="mains")desc+=" · static awareness practice";
  if(selectedMode==="full"&&stage==="mains"&&($("examSelect").value==="sbi-po"||$("examSelect").value==="ibps-po"))desc+=" · objective sections only";
  $("patternTitle").textContent=title;$("patternDescription").textContent=desc;
- syncPillGroups();
+ syncPillGroups();TopicCatalog.syncSelection();
 }
 function renderPaperOptions(){$("paperSelectLobby").innerHTML=Array.from({length:BankQuality.paperCount},function(_,i){return '<option value="'+(i+1)+'">Mock Paper '+String(i+1).padStart(2,"0")+'</option>';}).join("");}
 function getSecQs(sec){return activeTest.questions.filter(function(q){return q.section===sec.id;});}
@@ -1155,7 +1162,7 @@ function initHistory(){
  var topicAgg={};
  hist.slice(0,20).forEach(function(h){Object.keys(h.topicStats||{}).forEach(function(t){var z=h.topicStats[t],a=topicAgg[t]||(topicAgg[t]={total:0,correct:0});a.total+=z.total||0;a.correct+=z.correct||0;});});
  $("streakStat").textContent=Object.keys(topicAgg).filter(function(t){return topicAgg[t].total>0&&topicAgg[t].correct/topicAgg[t].total<.7;}).length;
- renderHistory();renderProfile();
+ renderHistory();renderProfile();TopicCatalog.render();
 }
 function renderHistory(){
  var hist=readStore(STORE.history,[]),hasHist=hist.length>0;
@@ -1168,29 +1175,23 @@ function renderHistory(){
 function startTopicDirect(topic,section,autoStart){
  showScreen("lobby");
  var mode=document.querySelector('input[name="practiceMode"][value="topic"]');mode.checked=true;
- var target=section||groupTopic(topic),exam="sbi-clerk",stage="prelims";
- if(target==="awareness"||target==="computer"||target==="reasonComp")stage="mains";
- if(target==="data"){exam="sbi-po";stage="mains";}
- $("examSelect").value=exam;$("stageSelect").value=stage;updateMode();
- var targetSection=target==="computer"?"reasonComp":target;
- var list=selectedProfile[stage],idx=list.findIndex(function(x){return x.id===targetSection;});
- if(idx<0)idx=0;
- $("sectionSelect").value=String(idx);updateTopics();
- var options=[].slice.call($("topicSelect").options);
- var exact=options.find(function(o){return o.value.toLowerCase()===String(topic).toLowerCase();});
- if(!exact){var first=String(topic).toLowerCase().split(" ")[0];exact=options.find(function(o){return o.value.toLowerCase().indexOf(first)>=0;});}
- if(exact)$("topicSelect").value=exact.value;
- $("difficultySelect").value="Mixed";$("questionCount").value=autoStart?"15":"20";$("timerMode").value="timed";updatePattern();
+ var currentExam=$("examSelect").value,currentStage=$("stageSelect").value,exact=function(exam,stage){return PROFILES[exam][stage].findIndex(s=>TopicCatalog.list(s.id).includes(topic));};
+ var choices=[[currentExam,currentStage],[currentExam,currentStage==="prelims"?"mains":"prelims"],["sbi-clerk","prelims"],["sbi-clerk","mains"],["sbi-po","mains"]];
+ var choice=choices.find(x=>exact(x[0],x[1])>=0);
+ if(!choice){updateMode();$("lobbyNotice").textContent="This topic is no longer available as an individual drill. Choose a topic from the library."; $("lobbyNotice").hidden=false;return;}
+ $("examSelect").value=choice[0];$("stageSelect").value=choice[1];updateMode();
+ $("sectionSelect").value=String(exact(choice[0],choice[1]));updateTopics();$("topicSelect").value=topic;
+ $("difficultySelect").value="Mixed";$("questionCount").value=autoStart?"15":"20";$("timerMode").value="timed";updatePattern();TopicCatalog.render();
  if(autoStart){launchTest();return;}
- window.scrollTo({top:0,behavior:"smooth"});
+ $("practiceSettings").scrollIntoView({behavior:"smooth",block:"start"});
 }
 function confirmLeaveTest(){
  openModal({title:"Exit this test?",text:"Your current answers will not be saved to your completed history.",confirmLabel:"Exit to menu",cancelLabel:"Keep practising",onConfirm:function(){if(tickHandle){clearInterval(tickHandle);tickHandle=null;}paused=false;showScreen("lobby");initHistory();}});
 }
 function init(){
- renderPaperOptions();
+ TopicCatalog.init();renderPaperOptions();
  selectedProfile=PROFILES[$("examSelect").value];updateMode();initHistory();showScreen("lobby");
- $("examSelect").addEventListener("change",updateMode);$("stageSelect").addEventListener("change",updateMode);$("questionCount").addEventListener("change",updatePattern);$("difficultySelect").addEventListener("change",updatePattern);$("timerMode").addEventListener("change",updatePattern);$("sectionSelect").addEventListener("change",function(){updateTopics();updatePattern();});document.querySelectorAll('input[name="practiceMode"]').forEach(function(el){el.addEventListener("change",updateMode);});
+ $("examSelect").addEventListener("change",updateMode);$("stageSelect").addEventListener("change",updateMode);$("questionCount").addEventListener("change",updatePattern);$("difficultySelect").addEventListener("change",updatePattern);$("timerMode").addEventListener("change",updatePattern);$("sectionSelect").addEventListener("change",function(){updateTopics();updatePattern();TopicCatalog.render();});document.querySelectorAll('input[name="practiceMode"]').forEach(function(el){el.addEventListener("change",updateMode);});
  document.querySelectorAll("[data-stage]").forEach(function(b){b.addEventListener("click",function(){$("stageSelect").value=b.dataset.stage;updateMode();});});
  document.querySelectorAll("[data-diff]").forEach(function(b){b.addEventListener("click",function(){$("difficultySelect").value=b.dataset.diff;updatePattern();});});
  document.querySelectorAll("[data-count]").forEach(function(b){b.addEventListener("click",function(){$("questionCount").value=b.dataset.count;updatePattern();});});
@@ -1231,7 +1232,7 @@ function init(){
   updateMode();
   if(activeTest){
    if(targetMode==="full")$("paperSelectLobby").value=String((activeTest.paperNo%BankQuality.paperCount)+1);
-   else{$("sectionSelect").value=String(activeTest.sectionIndexChoice||0);updateTopics();if(targetMode==="topic")$("topicSelect").value=activeTest.topic;$("difficultySelect").value=activeTest.difficulty||"Mixed";updatePattern();}
+   else{$("sectionSelect").value=String(activeTest.sectionIndexChoice||0);updateTopics();if(targetMode==="topic")$("topicSelect").value=activeTest.topic;$("difficultySelect").value=activeTest.difficulty||"Mixed";if(targetMode==="topic"){$("timerMode").value=activeTest.untimed?"untimed":"timed";var original=String(activeTest.sections[0].count);if([...$("questionCount").options].some(o=>o.value===original))$("questionCount").value=original;}updatePattern();TopicCatalog.render();}
   }
  });
  $("resetQuestionPool").addEventListener("click",function(){openModal({title:"Start a new revision cycle?",text:"Previously attempted questions may appear again. Saved scores will not be affected.",confirmLabel:"Reset revision cycle",cancelLabel:"Cancel",onConfirm:function(){writeStore(STORE.seen,[]);$("lobbyNotice").textContent="Revision cycle reset. Previous scores retained.";$("lobbyNotice").hidden=false;}});});

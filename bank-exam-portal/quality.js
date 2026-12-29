@@ -152,6 +152,7 @@ var BankQuality=(function(){
  function isPuzzle(t){return /seating|puzzles|floor|box|scheduling|month-date|variables/i.test(t);}
  function isDI(t){return /data interpretation|tabular di|bar graph|line graph|pie chart|caselet|missing di|radar di/i.test(t);}
  function one(sec,topic,diff,seed){
+  if(typeof PracticeVariants!=="undefined"&&(PracticeVariants.bySubject[sec.id==="reasonComp"?"reasoning":sec.id]||[]).includes(topic))return PracticeVariants.generate(sec,topic,diff,seed);
   if(isPuzzle(topic))return puzzle(sec,topic,diff,seed)[seed%5];
   if(isDI(topic))return di(sec,topic,diff,seed)[seed%5];
   if(/logical reasoning/i.test(topic))return logic(sec,topic,diff,seed);

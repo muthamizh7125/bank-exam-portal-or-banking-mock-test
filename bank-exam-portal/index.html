@@ -71,22 +71,41 @@
       </div>
     </div>
 
-    <div class="mode-tabs" id="modeChoices" role="tablist" aria-label="Practice mode">
-      <label class="mode-option selected">
-        <input type="radio" name="practiceMode" value="full" checked>
+    <div class="mode-tabs" id="modeChoices" role="group" aria-label="Practice mode">
+      <label class="mode-option">
+        <input type="radio" name="practiceMode" value="full">
         <span>Full Mock</span>
       </label>
       <label class="mode-option">
         <input type="radio" name="practiceMode" value="section">
-        <span>One Section</span>
+        <span>Section Test</span>
       </label>
-      <label class="mode-option">
-        <input type="radio" name="practiceMode" value="topic">
-        <span>One Topic</span>
+      <label class="mode-option selected">
+        <input type="radio" name="practiceMode" value="topic" checked>
+        <span>Topic Practice</span>
       </label>
     </div>
 
-    <div class="setup-body">
+    <div class="setup-body" id="setupBody">
+      <section id="topicCatalog" class="topic-catalog" aria-label="Browse individual topics" hidden>
+        <div class="catalog-header"><h2>Choose your subject</h2><button id="startWeakTopic" class="inline-link" type="button">Practise weakest topic →</button></div>
+        <div id="subjectTabs" class="subject-tabs" role="group" aria-label="Subjects"></div>
+        <div class="coverage-row"><span id="coverageSummary" role="status">0 topics practised</span><div class="coverage-track" aria-hidden="true"><span id="coverageFill"></span></div></div>
+        <div class="catalog-tools">
+          <input id="topicSearch" type="search" placeholder="Search topics, e.g. floor or trains" aria-label="Search topics in subject">
+          <select id="topicProgressFilter" aria-label="Filter by progress"><option value="all">All topics</option><option value="new">Not practised</option><option value="weak">Below 70% accuracy</option><option value="practised">Practised</option></select>
+        </div>
+        <div id="topicGroups"></div>
+        <div id="topicEmpty" class="topic-empty" hidden><p>No topics match your filters.</p><button id="topicClearFilter" type="button" class="secondary-button compact-btn">Clear filters</button></div>
+      </section>
+      <div id="practiceSettings" class="practice-settings">
+      <div id="selectedTopicCard" class="selected-topic-card" hidden>
+        <button id="browseTopicsButton" type="button" class="inline-link">← Browse topics</button>
+        <span id="selectedTopicSubject" class="selected-subject"></span>
+        <h2 id="selectedTopicTitle">Choose a topic</h2>
+        <p id="selectedTopicDetail"></p>
+        <span id="selectedTopicProgress" class="topic-progress-note"></span>
+      </div>
       <div class="form-grid">
         <label class="field" id="paperField">
           <span>Mock paper</span>
@@ -122,16 +141,22 @@
         <div class="field" id="countField" hidden>
           <span>Questions</span>
           <div class="pill-group" id="countPills">
+            <button type="button" class="pill-btn" data-count="5">5</button>
             <button type="button" class="pill-btn" data-count="10">10</button>
             <button type="button" class="pill-btn" data-count="15">15</button>
             <button type="button" class="pill-btn active" data-count="20">20</button>
             <button type="button" class="pill-btn" data-count="30">30</button>
+            <button type="button" class="pill-btn" data-count="40">40</button>
+            <button type="button" class="pill-btn" data-count="50">50</button>
           </div>
           <select id="questionCount" hidden>
+            <option value="5">5</option>
             <option value="10">10</option>
             <option value="15">15</option>
             <option value="20" selected>20</option>
             <option value="30">30</option>
+            <option value="40">40</option>
+            <option value="50">50</option>
           </select>
         </div>
 
@@ -156,35 +181,7 @@
         <button id="startButton" class="primary-button" type="button">Start full mock →</button>
       </div>
       <div id="lobbyNotice" class="notice" role="status" hidden></div>
-    </div>
-  </section>
-
-  <section class="quick-topics" aria-label="One-click quick drills">
-    <div class="section-head-row">
-      <span class="section-label">Quick drills (up to 15 unused questions)</span>
-      <button id="startWeakTopic" class="inline-link" type="button">Practise weakest topic →</button>
-    </div>
-    <div class="topic-preview-grid">
-      <button class="topic-preview" type="button" data-fast-topic="quant|Simplification & Approximation">
-        <b>Calculation Speed</b>
-        <small>Simplification &amp; approx.</small>
-        <span class="quick-go">Start 15 Qs →</span>
-      </button>
-      <button class="topic-preview" type="button" data-fast-topic="reasoning|Syllogism">
-        <b>Syllogism</b>
-        <small>Statements &amp; conclusions</small>
-        <span class="quick-go">Start 15 Qs →</span>
-      </button>
-      <button class="topic-preview" type="button" data-fast-topic="reasoning|Seating Arrangements">
-        <b>Seating &amp; Puzzles</b>
-        <small>Linear, floor &amp; scheduling</small>
-        <span class="quick-go">Start 15 Qs →</span>
-      </button>
-      <button class="topic-preview" type="button" data-fast-topic="english|Reading Comprehension">
-        <b>Reading Comprehension</b>
-        <small>Passages &amp; inference</small>
-        <span class="quick-go">Start 15 Qs →</span>
-      </button>
+      </div>
     </div>
   </section>
 
@@ -370,8 +367,10 @@
   </section>
 </div>
 <script src="reading-sets.js"></script>
+<script src="practice-variants.js"></script>
 <script src="quality.js"></script>
 <script src="bank-data.js"></script>
+<script src="topic-catalog.js"></script>
 <script src="app.js"></script>
 </body>
 </html>
